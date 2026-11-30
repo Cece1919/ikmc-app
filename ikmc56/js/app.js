@@ -184,7 +184,7 @@ class IkmcApp {
       document.getElementById('reg-password-confirm').focus();
       return;
     }
-    if (!/^0\d{9}$/.test(phone)) {
+    if (phone && !/^0\d{9}$/.test(phone)) {
       alert('Số Zalo phụ huynh cần đủ 10 chữ số, bắt đầu bằng số 0.');
       document.getElementById('reg-phone').focus();
       return;
