@@ -140,6 +140,7 @@ class IkmcApp {
     const modal = document.getElementById('auth-modal');
     if (modal) modal.classList.remove('hidden');
     this.setAuthTab(defaultTab);
+    if (!this.pendingGoogle) this.showGoogleStep('start');
     this.updateUserHeader();
   }
 
@@ -195,6 +196,83 @@ class IkmcApp {
       this.closeAuthModal(); this.refreshAll(); this.playSound('correct');
       alert(`Chúc mừng ${res.user.fullName}! Tài khoản học viên của bạn đã sẵn sàng.`);
     } else alert(res.message);
+  }
+
+  // ==========================================
+  // ĐĂNG NHẬP BẰNG GOOGLE
+  // ==========================================
+  isInAppBrowser() {
+    const ua = navigator.userAgent || '';
+    return /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Zalo|Line\/|MicroMessenger|; wv\)/i.test(ua);
+  }
+
+  showGoogleStep(step) {
+    // step: 'start' (nút Google) | 'profile' (điền tên bé sau khi chọn Gmail)
+    const start = document.getElementById('google-start'), prof = document.getElementById('form-google-profile');
+    const classic = document.getElementById('auth-classic');
+    if (start) start.classList.toggle('hidden', step !== 'start');
+    if (prof) prof.classList.toggle('hidden', step !== 'profile');
+    if (classic) classic.classList.toggle('hidden', step !== 'start');
+    const warn = document.getElementById('inapp-warning');
+    if (warn) warn.classList.toggle('hidden', !(step === 'start' && this.isInAppBrowser()));
+  }
+
+  copyAppLink() {
+    const url = location.href.split('#')[0];
+    const done = () => alert('Đã sao chép đường link. Bạn mở Chrome hoặc Safari rồi dán link vào thanh địa chỉ nhé!');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(() => prompt('Sao chép đường link này:', url));
+    else prompt('Sao chép đường link này:', url);
+  }
+
+  async handleGoogleLogin() {
+    const btn = document.getElementById('btn-google-login');
+    const label = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang mở Google…'; }
+    try {
+      const res = await this.storage.signInWithGoogle();
+      if (res.status === 'ok') {
+        this.closeAuthModal(); this.refreshAll(); this.playSound('correct');
+        alert(`Xin chào ${res.user.fullName}! Dữ liệu bài học của bạn đã được tải.`);
+      } else {
+        this.pendingGoogle = res.google;
+        const em = document.getElementById('gp-email'); if (em) em.textContent = res.google.email;
+        const nm = document.getElementById('gp-fullname'); if (nm) { nm.value = ''; setTimeout(() => nm.focus(), 50); }
+        this.showGoogleStep('profile');
+      }
+    } catch (err) {
+      const code = (err && err.code) || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') { /* phụ huynh tự đóng */ }
+      else if (code === 'auth/popup-blocked') alert('Trình duyệt đang chặn cửa sổ đăng nhập Google. Bạn cho phép cửa sổ bật lên rồi bấm lại nhé.');
+      else if (code === 'auth/unauthorized-domain' || code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') alert('Đăng nhập Google đang được CLB cài đặt. Bạn tạm dùng "Đăng ký bằng mã học sinh" ở bên dưới nhé.');
+      else if (code === 'auth/network-request-failed' || code === 'm32/no-auth') alert('Chưa kết nối được Google. Bạn kiểm tra mạng rồi thử lại, hoặc dùng "Đăng ký bằng mã học sinh" ở bên dưới nhé.');
+      else if (this.isInAppBrowser()) alert('Google không cho đăng nhập trong Zalo/Facebook. Bạn bấm ⋯ ở góc màn hình, chọn "Mở bằng trình duyệt" rồi đăng nhập lại nhé.');
+      else alert('Chưa đăng nhập Google được (' + (code || 'lỗi không rõ') + '). Bạn thử lại hoặc dùng "Đăng ký bằng mã học sinh" ở bên dưới nhé.');
+      console.warn('Google sign-in', err);
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = label; }
+    }
+  }
+
+  handleGoogleProfileForm(e) {
+    e.preventDefault();
+    if (!this.pendingGoogle) { this.showGoogleStep('start'); return; }
+    const fullName = document.getElementById('gp-fullname').value;
+    const phoneRaw = (document.getElementById('gp-phone') || {}).value || '';
+    const phone = phoneRaw.replace(/[^\d+]/g, '').replace(/^\+84/, '0').replace(/^84(?=\d{9}$)/, '0');
+    if (phone && !/^0\d{9}$/.test(phone)) { alert('Số Zalo phụ huynh cần đủ 10 chữ số, bắt đầu bằng số 0.'); return; }
+    const res = this.storage.registerGoogle(this.pendingGoogle, fullName, phone);
+    if (!res.success) { alert(res.message); return; }
+    this.sendLead({ action: 'register', username: res.user.username, name: res.user.fullName, phone, email: res.user.email });
+    this.pendingGoogle = null;
+    this.showGoogleStep('start');
+    this.closeAuthModal(); this.refreshAll(); this.playSound('correct');
+    alert(`Chúc mừng ${res.user.fullName}! Tài khoản học viên của bạn đã sẵn sàng.`);
+  }
+
+  cancelGoogleProfile() {
+    this.pendingGoogle = null;
+    try { if (window.firebase && firebase.auth && firebase.apps.length) firebase.auth().signOut(); } catch (e) {}
+    this.showGoogleStep('start');
   }
 
   handleLogout() {

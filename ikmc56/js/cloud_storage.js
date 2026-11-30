@@ -206,6 +206,61 @@ class M32CloudStorage {
     }
   }
 
+  // ==========================================
+  // ĐĂNG NHẬP BẰNG GOOGLE (Firebase Authentication)
+  // ==========================================
+  googleUsername(uid) {
+    return 'g_' + String(uid).toLowerCase().replace(/[^a-z0-9_]/g, '');
+  }
+
+  // Mở cửa sổ chọn Gmail. Trả về { status: 'ok', user } nếu đã có hồ sơ, { status: 'new', google } nếu cần điền tên bé.
+  async signInWithGoogle() {
+    if (!window.firebase || !firebase.auth) throw { code: 'm32/no-auth' };
+    if (!this.firebaseApp) this.initFirebase();
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const cred = await firebase.auth().signInWithPopup(provider);
+    const g = cred.user;
+    const google = { uid: g.uid, email: g.email || '', displayName: g.displayName || '', photoURL: g.photoURL || '' };
+    const uname = this.googleUsername(g.uid);
+    const users = this.getAllUsers();
+    let user = users[uname];
+    if (!user && this.isCloudConnected && this.firestore) {
+      try {
+        const doc = await this.firestore.collection(this.COLLECTION).doc(uname).get();
+        if (doc.exists) { user = doc.data(); users[uname] = user; this.saveAllUsers(users); }
+      } catch (e) { console.warn('M32 Cloud: chưa đọc được hồ sơ Google trên Cloud', e); }
+    }
+    if (user) {
+      this.setSession(user);
+      if (this.isCloudConnected && this.firestore) this.pullUserData(uname);
+      return { status: 'ok', user };
+    }
+    return { status: 'new', google };
+  }
+
+  registerGoogle(google, fullName, phone = '') {
+    if (!fullName || !fullName.trim()) return { success: false, message: 'Vui lòng nhập họ và tên học sinh!' };
+    const uname = this.googleUsername(google.uid);
+    const newUser = {
+      username: uname,
+      fullName: fullName.trim(),
+      password: '',
+      phone: phone || '',
+      email: google.email || '',
+      provider: 'google',
+      createdAt: new Date().toISOString()
+    };
+    const users = this.getAllUsers();
+    users[uname] = newUser;
+    this.saveAllUsers(users);
+    if (this.isCloudConnected && this.firestore) {
+      this.firestore.collection(this.COLLECTION).doc(uname).set(newUser, { merge: true }).catch(console.error);
+    }
+    this.setSession(newUser);
+    return { success: true, user: newUser };
+  }
+
   setSession(user) {
     this.currentUser = user;
     try {
@@ -226,6 +281,7 @@ class M32CloudStorage {
 
   logout() {
     this.currentUser = null;
+    try { if (window.firebase && firebase.auth && firebase.apps.length) firebase.auth().signOut(); } catch (e) {}
     try {
       localStorage.removeItem(this.SESSION_KEY);
     } catch (e) {}

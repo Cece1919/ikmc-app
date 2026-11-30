@@ -50,6 +50,7 @@
   <!-- Google Firebase Web SDK (Compat - Sẵn sàng kết nối Cloud) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap');
@@ -249,8 +250,47 @@
       <div class="p-5 space-y-4">
         <div id="auth-gate-note" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
           <strong class="block text-sm text-navy-950 mb-0.5">Chào mừng bạn đến với Ôn Luyện IKMC Lớp 5 – 6!</strong>
-          Bạn mới vào lần đầu thì <strong>đăng ký tài khoản miễn phí</strong>. Đã có tài khoản thì bấm <strong>Đăng nhập</strong>. Tài khoản giúp lưu điểm thi thử, sổ tay câu sai và nhật ký học của bạn.
+          Phụ huynh bấm <strong>Đăng nhập bằng Google</strong> và chọn Gmail của mình để tạo tài khoản miễn phí cho bé. Tài khoản giúp lưu điểm thi thử, sổ tay câu sai và nhật ký học, mở trên máy nào cũng thấy.
         </div>
+        <!-- ĐĂNG NHẬP BẰNG GOOGLE -->
+        <div id="google-start" class="space-y-3">
+          <div id="inapp-warning" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900 leading-relaxed">
+            <strong class="block text-sm mb-0.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Bạn đang mở trong Zalo / Facebook</strong>
+            Google không cho đăng nhập ở đây. Bấm <strong>⋯</strong> ở góc trên màn hình, chọn <strong>Mở bằng trình duyệt</strong> (Chrome hoặc Safari) rồi đăng nhập nhé.
+            <button type="button" onclick="window.timoApp.copyAppLink()" class="mt-2 w-full py-2 bg-white border border-rose-300 rounded-xl font-bold text-rose-700 hover:bg-rose-100"><i class="fa-regular fa-copy mr-1"></i> Sao chép link để mở bằng trình duyệt</button>
+          </div>
+          <button type="button" id="btn-google-login" onclick="window.timoApp.handleGoogleLogin()"
+            class="w-full py-3 bg-white hover:bg-slate-50 border-2 border-slate-300 hover:border-navy-900 rounded-xl font-extrabold text-sm text-slate-800 shadow-sm transition-all flex items-center justify-center gap-2.5">
+            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+            Đăng nhập bằng Google
+          </button>
+          <p class="text-[11px] text-center text-slate-400">Lần đầu đăng nhập sẽ tự tạo tài khoản. Không cần nhớ mật khẩu.</p>
+        </div>
+
+        <!-- Bước 2 (lần đầu): điền tên bé -->
+        <form id="form-google-profile" onsubmit="window.timoApp.handleGoogleProfileForm(event)" class="space-y-3 hidden">
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+            <i class="fa-solid fa-circle-check mr-1"></i> Đã chọn Gmail <strong id="gp-email"></strong>. Bạn điền thêm tên của bé là xong.
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Họ và tên học sinh:</label>
+            <input type="text" id="gp-fullname" placeholder="Ví dụ: Trần Minh Anh" required
+              class="w-full px-3.5 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-navy-900 focus:bg-white outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Số Zalo của phụ huynh <span class="font-bold text-red-600">(không bắt buộc)</span>:</label>
+            <input type="tel" id="gp-phone" inputmode="numeric" placeholder="Ví dụ: 0912 345 678"
+              class="w-full px-3.5 py-2 text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-navy-900 focus:bg-white outline-none">
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-xl shadow-md transition-all">
+            <i class="fa-solid fa-user-plus mr-1"></i> Hoàn tất tạo tài khoản
+          </button>
+          <button type="button" onclick="window.timoApp.cancelGoogleProfile()" class="w-full text-xs font-bold text-slate-400 hover:text-slate-600">Chọn Gmail khác</button>
+        </form>
+
+        <details id="auth-classic" class="group">
+          <summary class="cursor-pointer select-none text-center text-xs font-bold text-slate-500 hover:text-navy-900 py-1 list-none">Hoặc dùng mã học sinh &amp; mật khẩu <i class="fa-solid fa-chevron-down text-[10px] ml-1 group-open:rotate-180 transition-transform"></i></summary>
+          <div class="pt-3 space-y-4">
         <!-- Auth Tabs -->
         <div class="flex border-b border-slate-200 text-xs font-bold">
           <button id="tab-login-btn" onclick="window.timoApp.setAuthTab('login')" class="pb-2 border-b-2 border-navy-900 text-navy-900 flex-1 text-center">
@@ -313,6 +353,8 @@
             <i class="fa-solid fa-user-plus mr-1"></i> Tạo tài khoản học viên
           </button>
         </form>
+          </div>
+        </details>
       </div>
     </div>
   </div>
