@@ -521,10 +521,7 @@ class IkmcApp {
               <h1 class="text-2xl md:text-[2.1rem] font-black leading-tight tracking-tight mb-3">
                 ${(() => { const t = this.topicsData.title; const i = t.indexOf('('); return i > 0 ? `${t.slice(0, i).trim()} <span class="whitespace-nowrap text-amber-300">${t.slice(i)}</span>` : t; })()}
               </h1>
-              ${user ? `<div class="inline-flex items-center gap-2 mb-3 pl-1 pr-3.5 py-1 rounded-full bg-white/10 ring-1 ring-white/20 text-sm"><span class="w-7 h-7 rounded-full bg-white text-navy-900 flex items-center justify-center text-xs"><i class="fa-solid fa-user-graduate"></i></span><span class="text-teal-50/90">Học viên:</span><strong class="text-white">${user.fullName}</strong></div>` : ''}
-              <p class="text-white/85 text-sm md:text-base leading-relaxed max-w-3xl">
-                ${allQs.length} câu hỏi trắc nghiệm từ ${this.mockExams.length} đề (đề thật IKMC 2021 – 2026 và 2 đề tự luyện), chia theo 5 dạng bài đặc trưng, có phương pháp và lời giải chi tiết từng câu.
-              </p>
+              ${user ? `<div class="inline-flex items-center gap-2 pl-1 pr-3.5 py-1 rounded-full bg-white/10 ring-1 ring-white/20 text-sm"><span class="w-7 h-7 rounded-full bg-white text-navy-900 flex items-center justify-center text-xs"><i class="fa-solid fa-user-graduate"></i></span><span class="text-teal-50/90">Học viên:</span><strong class="text-white">${user.fullName}</strong></div>` : ''}
             </div>
             <div class="hidden md:flex flex-shrink-0 items-center justify-center">
               <div class="relative">
