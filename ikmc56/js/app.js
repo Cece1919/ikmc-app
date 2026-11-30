@@ -500,21 +500,39 @@ class IkmcApp {
       .concat(this.mockExams.map(ex => `<option value="${ex.id}" ${this.currentSource === ex.id ? 'selected' : ''}>${ex.title}</option>`)).join('');
 
     const user = this.storage.getCurrentUser();
-    const greet = user ? `<span class="text-amber-300 font-bold">Học viên: ${user.fullName}</span> | ` : '';
 
     container.innerHTML = `
       <div class="space-y-6">
-        <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-blue-900 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
-          <div class="relative z-10 max-w-3xl">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400 text-navy-950 mb-3 shadow">
-              <i class="fa-solid fa-layer-group"></i> Luyện Thi Chuyên Đề IKMC ${this.cfg.LEVEL_NAME}
-            </span>
-            <h1 class="text-xl md:text-3xl font-extrabold mb-2 tracking-tight">${this.topicsData.title.replace('(', '<br class="md:hidden">(')} </h1>
-            <p class="text-slate-200 text-sm md:text-base leading-relaxed">
-              ${greet} ${allQs.length} câu hỏi trắc nghiệm từ ${this.mockExams.length} đề (đề thật IKMC 2021 – 2026 và 2 đề tự luyện), chia theo 5 dạng bài đặc trưng, có phương pháp và lời giải chi tiết từng câu.
-            </p>
+        <div class="relative overflow-hidden rounded-3xl text-white shadow-xl shadow-navy-900/20" style="background: linear-gradient(120deg, #063530 0%, #0A4F48 38%, #0F7A6E 78%, #16A593 100%);">
+          <!-- Họa tiết: sóng như logo M32 + quầng sáng -->
+          <div class="absolute -top-24 -right-16 w-80 h-80 rounded-full pointer-events-none" style="background: radial-gradient(closest-side, rgba(238,118,35,.35), transparent);"></div>
+          <div class="absolute -bottom-28 left-1/3 w-96 h-96 rounded-full pointer-events-none" style="background: radial-gradient(closest-side, rgba(22,165,147,.35), transparent);"></div>
+          <svg class="absolute inset-x-0 bottom-0 w-full h-24 md:h-28 opacity-[0.18] pointer-events-none" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 90 C 150 10, 300 10, 450 90 S 750 170, 900 90 S 1100 10, 1200 60" fill="none" stroke="#ffffff" stroke-width="2"/>
+            <path d="M0 105 C 150 40, 300 40, 450 105 S 750 160, 900 105 S 1100 40, 1200 80" fill="none" stroke="#EE7623" stroke-width="2"/>
+          </svg>
+          <div class="absolute inset-x-0 top-0 h-1.5" style="background: linear-gradient(90deg, #EE7623, #F7943F 40%, transparent);"></div>
+
+          <div class="relative z-10 p-6 md:p-8 flex flex-col md:flex-row md:items-center gap-6">
+            <div class="flex-1 min-w-0">
+              <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] md:text-xs font-extrabold uppercase tracking-wider bg-amber-500 text-white shadow-lg shadow-amber-900/30 mb-4">
+                <i class="fa-solid fa-layer-group"></i> Luyện Thi Chuyên Đề IKMC ${this.cfg.LEVEL_NAME}
+              </span>
+              <h1 class="text-2xl md:text-[2.1rem] font-black leading-tight tracking-tight mb-3">
+                ${(() => { const t = this.topicsData.title; const i = t.indexOf('('); return i > 0 ? `${t.slice(0, i).trim()} <span class="whitespace-nowrap text-amber-300">${t.slice(i)}</span>` : t; })()}
+              </h1>
+              ${user ? `<div class="inline-flex items-center gap-2 mb-3 pl-1 pr-3.5 py-1 rounded-full bg-white/10 ring-1 ring-white/20 text-sm"><span class="w-7 h-7 rounded-full bg-white text-navy-900 flex items-center justify-center text-xs"><i class="fa-solid fa-user-graduate"></i></span><span class="text-teal-50/90">Học viên:</span><strong class="text-white">${user.fullName}</strong></div>` : ''}
+              <p class="text-white/85 text-sm md:text-base leading-relaxed max-w-3xl">
+                ${allQs.length} câu hỏi trắc nghiệm từ ${this.mockExams.length} đề (đề thật IKMC 2021 – 2026 và 2 đề tự luyện), chia theo 5 dạng bài đặc trưng, có phương pháp và lời giải chi tiết từng câu.
+              </p>
+            </div>
+            <div class="hidden md:flex flex-shrink-0 items-center justify-center">
+              <div class="relative">
+                <div class="absolute -inset-3 rounded-full border-2 border-dashed border-white/25"></div>
+                <img src="logo_m32.png" alt="M32 Education" class="relative w-36 h-36 lg:w-40 lg:h-40 rounded-full bg-white p-1.5 shadow-2xl ring-4 ring-amber-500/80 object-cover">
+              </div>
+            </div>
           </div>
-          <div class="absolute -right-6 -bottom-6 opacity-10 text-white text-9xl pointer-events-none select-none font-serif">M32</div>
         </div>
 
         <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">${catBtns}</div>
