@@ -37,6 +37,7 @@ class IkmcApp {
     this.setupEventListeners();
     this.renderCurrentView();
     this.setupScratchpad();
+    this.requireAccount();
     this.initAudio();
   }
 
@@ -102,23 +103,40 @@ class IkmcApp {
     const logoutBtn = document.getElementById('btn-header-logout');
     const bar = document.getElementById('modal-logout-bar');
     const modalName = document.getElementById('modal-student-name');
-    const isReal = user && user.username !== 'hocthu';
+    const isReal = !this.isGuest();
     if (isReal) {
       const n = user.fullName || user.username;
+      const x = document.getElementById('auth-close-btn'); if (x) x.classList.remove('hidden');
+      const note = document.getElementById('auth-gate-note'); if (note) note.classList.add('hidden');
       if (nameEl) nameEl.textContent = n;
       if (loginBtn) loginBtn.classList.add('hidden');
       if (logoutBtn) logoutBtn.classList.remove('hidden');
       if (bar) bar.classList.remove('hidden');
       if (modalName) modalName.textContent = n;
     } else {
-      if (nameEl) nameEl.textContent = 'Tài khoản học thử';
+      if (nameEl) nameEl.textContent = 'Chưa đăng nhập';
       if (loginBtn) loginBtn.classList.remove('hidden');
       if (logoutBtn) logoutBtn.classList.add('hidden');
       if (bar) bar.classList.add('hidden');
     }
   }
 
+  isGuest() {
+    const user = this.storage.getCurrentUser();
+    return !user || user.username === 'hocthu';
+  }
+
+  // Bắt buộc có tài khoản: chưa đăng nhập thì hiện bảng Đăng nhập / Đăng ký, không đóng được
+  requireAccount() {
+    if (this.isGuest()) this.openAuthModal('register');
+  }
+
   openAuthModal(defaultTab = 'login') {
+    const gate = this.isGuest();
+    const x = document.getElementById('auth-close-btn');
+    if (x) x.classList.toggle('hidden', gate);
+    const note = document.getElementById('auth-gate-note');
+    if (note) note.classList.toggle('hidden', !gate);
     const modal = document.getElementById('auth-modal');
     if (modal) modal.classList.remove('hidden');
     this.setAuthTab(defaultTab);
@@ -126,6 +144,7 @@ class IkmcApp {
   }
 
   closeAuthModal() {
+    if (this.isGuest()) return; // chưa có tài khoản thì chưa vào học được
     const modal = document.getElementById('auth-modal');
     if (modal) modal.classList.add('hidden');
   }
@@ -143,7 +162,9 @@ class IkmcApp {
 
   handleLoginForm(e) {
     e.preventDefault();
-    const res = this.storage.login(document.getElementById('login-username').value, document.getElementById('login-password').value);
+    const uname = document.getElementById('login-username').value;
+    if (uname.trim().toLowerCase() === 'hocthu') { alert('Bạn hãy đăng ký tài khoản riêng (miễn phí) để lưu bài làm nhé!'); this.setAuthTab('register'); return; }
+    const res = this.storage.login(uname, document.getElementById('login-password').value);
     if (res.success) {
       this.closeAuthModal(); this.refreshAll(); this.playSound('correct');
       alert(`Xin chào ${res.user.fullName}! Dữ liệu bài học của bạn đã được tải.`);
@@ -179,8 +200,8 @@ class IkmcApp {
   handleLogout() {
     this.storage.logout();
     this.storage.ensureSeedData();
-    this.closeAuthModal(); this.refreshAll();
-    alert('Đã đăng xuất! Hệ thống quay về Tài khoản học thử.');
+    this.refreshAll();
+    this.openAuthModal('login');
   }
 
   // Gửi thông tin về Google Sheet của CLB (nếu đã cấu hình trong js/config.js)

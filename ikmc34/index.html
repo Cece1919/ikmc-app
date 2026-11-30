@@ -214,7 +214,7 @@
 
   <!-- MODAL ĐĂNG NHẬP / TÀI KHOẢN HỌC VIÊN -->
   <div id="auth-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4 animate-fade-in">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[94vh] overflow-y-auto border border-slate-200">
       <!-- Modal Header -->
       <div class="bg-navy-900 text-white p-5 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -224,7 +224,7 @@
             <p class="text-[11px] text-slate-300">Lưu câu sai & lịch sử thi thử IKMC</p>
           </div>
         </div>
-        <button onclick="window.timoApp.closeAuthModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm transition-colors">
+        <button id="auth-close-btn" onclick="window.timoApp.closeAuthModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm transition-colors">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -247,6 +247,10 @@
 
       <!-- Form Đăng nhập hoặc Tạo học viên mới -->
       <div class="p-5 space-y-4">
+        <div id="auth-gate-note" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+          <strong class="block text-sm text-navy-950 mb-0.5">Chào mừng bạn đến với Ôn Luyện IKMC Lớp 3 – 4!</strong>
+          Bạn mới vào lần đầu thì <strong>đăng ký tài khoản miễn phí</strong>. Đã có tài khoản thì bấm <strong>Đăng nhập</strong>. Tài khoản giúp lưu điểm thi thử, sổ tay câu sai và nhật ký học của bạn.
+        </div>
         <!-- Auth Tabs -->
         <div class="flex border-b border-slate-200 text-xs font-bold">
           <button id="tab-login-btn" onclick="window.timoApp.setAuthTab('login')" class="pb-2 border-b-2 border-navy-900 text-navy-900 flex-1 text-center">
