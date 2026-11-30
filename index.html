@@ -7,25 +7,34 @@
   <meta name="description" content="Luyện đề Kangaroo IKMC miễn phí bằng tiếng Việt cho lớp 3 – 6: luyện theo dạng bài, thi thử 75 phút, lời giải chi tiết. CLB Toán M32.">
   <meta property="og:image" content="logo_m32.png">
   <link rel="icon" type="image/png" href="logo_m32.png">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:#F8FAFC;color:#0F172A;min-height:100vh;display:flex;flex-direction:column}
-    header{background:#0A2647;color:#fff;padding:28px 16px;text-align:center}
-    header img{width:72px;height:72px;border-radius:50%;border:3px solid #fff;background:#fff}
-    h1{margin:12px 0 6px;font-size:24px;font-weight:900}
-    header p{margin:0;color:#cbd5e1;font-size:14px}
-    main{flex:1;max-width:760px;width:100%;margin:0 auto;padding:24px 16px;box-sizing:border-box;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-    a.card{display:block;text-decoration:none;color:inherit;background:#fff;border:2px solid #e2e8f0;border-radius:24px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);transition:.2s}
-    a.card:hover{border-color:#0A2647;transform:translateY(-2px)}
-    .tag{display:inline-block;background:#fbbf24;color:#05162B;font-weight:800;font-size:12px;padding:4px 12px;border-radius:99px;text-transform:uppercase}
-    a.card h2{margin:12px 0 6px;font-size:22px;color:#05162B}
-    a.card p{margin:0 0 14px;color:#475569;font-size:14px;line-height:1.5}
-    .go{display:inline-block;background:#0A2647;color:#fff;font-weight:800;padding:10px 18px;border-radius:12px;font-size:14px}
-    footer{text-align:center;font-size:12px;color:#64748b;padding:20px 16px;border-top:1px solid #e2e8f0;background:#fff}
+    :root{--teal-950:#063530;--teal-900:#0A4F48;--teal-700:#0F7A6E;--teal-500:#16A593;--teal-50:#EFFCF9;--orange:#EE7623;--ink:#0F172A;--muted:#475569}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Be Vietnam Pro',Inter,system-ui,-apple-system,sans-serif;color:var(--ink);min-height:100vh;display:flex;flex-direction:column;
+      background-color:#F4FAF8;background-image:radial-gradient(1000px 420px at 100% -10%,rgba(238,118,35,.12),transparent 60%),radial-gradient(900px 480px at -10% 0%,rgba(22,165,147,.16),transparent 60%),radial-gradient(rgba(10,79,72,.07) 1px,transparent 1px);background-size:auto,auto,22px 22px;background-attachment:fixed}
+    header{position:relative;overflow:hidden;color:#fff;text-align:center;padding:40px 16px 56px;background:linear-gradient(135deg,var(--teal-950),var(--teal-900) 45%,var(--teal-700));border-bottom:4px solid var(--orange)}
+    header:before{content:"";position:absolute;inset:auto -10% -60% -10%;height:120%;background:radial-gradient(closest-side,rgba(22,165,147,.35),transparent);pointer-events:none}
+    header img{position:relative;width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);border:4px solid #fff}
+    .eyebrow{position:relative;display:inline-block;margin-top:14px;background:var(--orange);color:#fff;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:5px 14px;border-radius:99px}
+    h1{position:relative;margin:12px 0 8px;font-size:clamp(24px,5vw,34px);font-weight:900;letter-spacing:-.01em}
+    header p{position:relative;margin:0 auto;max-width:560px;color:#cdeee8;font-size:15px;line-height:1.55}
+    main{flex:1;max-width:820px;width:100%;margin:-28px auto 0;padding:0 16px 32px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));align-content:start;position:relative}
+    a.card{position:relative;overflow:hidden;display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #d7ece7;border-radius:24px;padding:24px;box-shadow:0 10px 30px -14px rgba(10,79,72,.35);transition:transform .2s,box-shadow .2s,border-color .2s}
+    a.card:before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:linear-gradient(90deg,var(--teal-900),var(--teal-500),var(--orange))}
+    a.card:hover{transform:translateY(-4px);border-color:var(--teal-500);box-shadow:0 18px 40px -16px rgba(10,79,72,.45)}
+    .tag{display:inline-block;background:var(--teal-50);color:var(--teal-900);border:1px solid #bfe9df;font-weight:800;font-size:12px;padding:4px 12px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em}
+    a.card h2{margin:12px 0 6px;font-size:26px;font-weight:900;color:var(--teal-950)}
+    a.card p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.55}
+    .go{display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#fff;font-weight:800;padding:11px 20px;border-radius:14px;font-size:14px;box-shadow:0 8px 18px -8px rgba(238,118,35,.7)}
+    a.card:hover .go{background:#d95f12}
+    footer{text-align:center;font-size:12px;color:#64748b;padding:20px 16px;border-top:1px solid #d7ece7;background:#fff}
   </style>
 </head>
 <body>
   <header>
     <img src="logo_m32.png" alt="Logo CLB Toán M32">
+    <div><span class="eyebrow">Kangaroo IKMC</span></div>
     <h1>CLB TOÁN M32 — Ôn Luyện Thi IKMC</h1>
     <p>Đề Kangaroo IKMC 2021 – 2026 bằng tiếng Việt, thi thử 75 phút, lời giải chi tiết từng câu</p>
   </header>

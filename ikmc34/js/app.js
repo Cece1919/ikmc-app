@@ -25,7 +25,7 @@ class IkmcApp {
     this.practiceAnswers = {}; // { [qId]: { answer: 'A', isCorrect: bool, checked: true } }
     this.audioCtx = null;
     this.isDrawing = false;
-    this.scratchpadColor = '#0a2647';
+    this.scratchpadColor = '#0a4f48';
     this.scratchpadSize = 3;
     this.isEraser = false;
     this.init();

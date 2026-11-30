@@ -18,16 +18,9 @@
     tailwind.config = {
       theme: {
         extend: {
-          colors: {
-            navy: {
-              700: '#205295',
-              800: '#144272',
-              900: '#0A2647',
-              950: '#05162B',
-            }
-          },
+          colors: {"navy": {"700": "#0F7A6E", "800": "#0B6359", "900": "#0A4F48", "950": "#063530"}, "blue": {"50": "#EFFCF9", "100": "#D3F5EE", "200": "#A8EADD", "300": "#6FD8C6", "400": "#38C0AB", "500": "#16A593", "600": "#0E8A7B", "700": "#0F6F64", "800": "#105A52", "900": "#0F4A44"}, "indigo": {"900": "#0B3F3A"}, "amber": {"50": "#FFF6ED", "100": "#FFEAD4", "200": "#FFD1A8", "300": "#FFB070", "400": "#F7943F", "500": "#EE7623", "600": "#D95F12", "700": "#B44A10", "800": "#8F3B14", "900": "#743214", "950": "#3F1807"}},
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['Be Vietnam Pro', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
             serif: ['Merriweather', 'Georgia', 'serif'],
             mono: ['JetBrains Mono', 'monospace'],
           }
@@ -53,10 +46,16 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap');
     
     body {
-      background-color: #F8FAFC;
+      background-color: #F4FAF8;
+      background-image:
+        radial-gradient(1200px 500px at 100% -10%, rgba(238,118,35,0.10), transparent 60%),
+        radial-gradient(900px 500px at -10% 10%, rgba(22,165,147,0.12), transparent 60%),
+        radial-gradient(rgba(10,79,72,0.07) 1px, transparent 1px);
+      background-size: auto, auto, 22px 22px;
+      background-attachment: fixed;
       color: #0F172A;
       -webkit-font-smoothing: antialiased;
     }
@@ -84,6 +83,13 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    header.sticky { border-top: 4px solid transparent; border-image: linear-gradient(90deg, #0A4F48, #16A593 55%, #EE7623) 1; }
+    #main-content .rounded-3xl, #main-content .rounded-2xl { transition: box-shadow .2s ease, transform .2s ease; }
+    #main-content .bg-white.rounded-3xl:hover { box-shadow: 0 10px 30px -12px rgba(10,79,72,.25); }
+    .opt-btn:hover { transform: translateY(-1px); }
+    nav [data-tab] { position: relative; }
+    nav [data-tab].border-navy-900 { color: #0A4F48; }
+    ::selection { background: #16A593; color: #fff; }
     .animate-fade-in {
       animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
@@ -117,7 +123,7 @@
         <!-- Language Switcher -->
         <div class="bg-slate-100 p-1 rounded-xl flex items-center text-xs font-bold border border-slate-200">
           <button data-lang="bilingual" class="px-2 py-1 rounded-lg text-slate-600 hover:bg-slate-200 transition-all" title="Song ngữ Việt – Anh">
-            <span class="hidden sm:inline">Song ngữ</span><i class="fa-solid fa-language sm:hidden"></i>
+            <span class="hidden sm:inline">Song ngữ</span><span class="sm:hidden"><i class="fa-solid fa-language"></i></span>
           </button>
           <button data-lang="vi" class="px-2 py-1 rounded-lg bg-navy-700 text-white shadow transition-all">
             VI
@@ -384,11 +390,11 @@
         <!-- Color Palette -->
         <div class="flex items-center gap-2">
           <span class="text-xs font-bold text-slate-500 uppercase">Màu bút:</span>
-          <button data-color="#0a2647" class="w-6 h-6 rounded-full bg-[#0a2647] ring-2 ring-navy-900 scale-110 shadow-sm transition-all"></button>
-          <button data-color="#2563eb" class="w-6 h-6 rounded-full bg-[#2563eb] shadow-sm transition-all"></button>
+          <button data-color="#0a4f48" class="w-6 h-6 rounded-full bg-[#0a4f48] ring-2 ring-navy-900 scale-110 shadow-sm transition-all"></button>
+          <button data-color="#16a593" class="w-6 h-6 rounded-full bg-[#16a593] shadow-sm transition-all"></button>
           <button data-color="#dc2626" class="w-6 h-6 rounded-full bg-[#dc2626] shadow-sm transition-all"></button>
           <button data-color="#16a34a" class="w-6 h-6 rounded-full bg-[#16a34a] shadow-sm transition-all"></button>
-          <button data-color="#d97706" class="w-6 h-6 rounded-full bg-[#d97706] shadow-sm transition-all"></button>
+          <button data-color="#ee7623" class="w-6 h-6 rounded-full bg-[#ee7623] shadow-sm transition-all"></button>
         </div>
 
         <!-- Tool Actions -->
