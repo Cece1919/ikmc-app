@@ -349,8 +349,7 @@ class IkmcApp {
     this.currentMode = tab;
     document.querySelectorAll('[data-tab]').forEach(btn => {
       const active = btn.getAttribute('data-tab') === tab;
-      btn.classList.toggle('text-navy-900', active); btn.classList.toggle('border-navy-900', active); btn.classList.toggle('font-bold', active);
-      btn.classList.toggle('text-slate-500', !active); btn.classList.toggle('border-transparent', !active); btn.classList.toggle('font-medium', !active);
+      btn.classList.toggle('is-active', active); btn.setAttribute('aria-selected', active ? 'true' : 'false');
     });
     this.renderCurrentView();
     window.scrollTo({ top: 0 });

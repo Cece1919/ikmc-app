@@ -87,8 +87,17 @@
     #main-content .rounded-3xl, #main-content .rounded-2xl { transition: box-shadow .2s ease, transform .2s ease; }
     #main-content .bg-white.rounded-3xl:hover { box-shadow: 0 10px 30px -12px rgba(10,79,72,.25); }
     .opt-btn:hover { transform: translateY(-1px); }
-    nav [data-tab] { position: relative; }
-    nav [data-tab].border-navy-900 { color: #0A4F48; }
+    .scrollbar-none::-webkit-scrollbar { display: none; } .scrollbar-none { scrollbar-width: none; }
+    .m32-tab { display: inline-flex; align-items: center; gap: .55rem; flex-shrink: 0; white-space: nowrap; padding: .4rem .9rem .4rem .45rem; border-radius: 9999px; font-size: .875rem; font-weight: 600; color: #475569; background: transparent; border: 1px solid transparent; transition: background .2s, color .2s, box-shadow .2s, transform .15s; }
+    .m32-tab:hover { background: #EFFCF9; color: #0A4F48; border-color: #D3F5EE; }
+    .m32-tab:active { transform: scale(.97); }
+    .m32-tab-ic { width: 1.9rem; height: 1.9rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; transition: background .2s, color .2s; }
+    .ic-teal { background: #D3F5EE; color: #0F7A6E; } .ic-orange { background: #FFEAD4; color: #D95F12; } .ic-rose { background: #FFE4E6; color: #E11D48; } .ic-amber { background: #FEF3C7; color: #D97706; }
+    .m32-tab.is-active { color: #fff; font-weight: 800; background: linear-gradient(135deg, #0A4F48, #0F7A6E 60%, #16A593); border-color: transparent; box-shadow: 0 8px 18px -8px rgba(10,79,72,.6), inset 0 -2px 0 rgba(238,118,35,.9); }
+    .m32-tab.is-active .m32-tab-ic { background: rgba(255,255,255,.18); color: #fff; }
+    .m32-badge { min-width: 1.35rem; height: 1.35rem; padding: 0 .35rem; border-radius: 9999px; background: #EE7623; color: #fff; font-size: .7rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(238,118,35,.45); }
+    .m32-tab.is-active .m32-badge { background: #fff; color: #D95F12; }
+    @media (max-width: 640px) { .m32-tab { font-size: .8rem; padding: .3rem .75rem .3rem .3rem; } .m32-tab-ic { width: 1.65rem; height: 1.65rem; } }
     ::selection { background: #16A593; color: #fff; }
     .animate-fade-in {
       animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -186,30 +195,26 @@
     </div>
 
     <!-- MAIN NAVIGATION TABS -->
-    <nav class="max-w-6xl mx-auto px-4 flex items-center gap-2 md:gap-6 border-t border-slate-100 overflow-x-auto text-xs md:text-sm scrollbar-none">
-      <button data-tab="practice" class="py-3 px-1 border-b-2 border-navy-900 text-navy-900 font-bold whitespace-nowrap transition-colors flex items-center gap-2">
-        <i class="fa-solid fa-layer-group text-blue-600"></i> Luyện theo chuyên đề
-      </button>
-
-      <button data-tab="exam" class="py-3 px-1 border-b-2 border-transparent text-slate-500 font-medium hover:text-navy-900 whitespace-nowrap transition-colors flex items-center gap-2">
-        <i class="fa-solid fa-stopwatch"></i> Thi thử 75 phút
-      </button>
-
-      <button data-tab="mistakes" class="py-3 px-1 border-b-2 border-transparent text-slate-500 font-medium hover:text-navy-900 whitespace-nowrap transition-colors flex items-center gap-2">
-        <i class="fa-solid fa-triangle-exclamation text-rose-500"></i> Sổ tay câu sai
-        <span id="mistake-badge" style="display: none;" class="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-rose-500 text-white leading-tight">
-          0
-        </span>
-      </button>
-
-      <button data-tab="journal" class="py-3 px-1 border-b-2 border-transparent text-slate-500 font-medium hover:text-navy-900 whitespace-nowrap transition-colors flex items-center gap-2">
-        <i class="fa-solid fa-chart-line text-blue-600"></i> Nhật ký của tôi
-      </button>
-
-      <button data-tab="formulas" class="py-3 px-1 border-b-2 border-transparent text-slate-500 font-medium hover:text-navy-900 whitespace-nowrap transition-colors flex items-center gap-2">
-        <i class="fa-solid fa-lightbulb text-amber-500"></i> Bí kíp IKMC
-      </button>
-    </nav>
+    <div class="border-t border-slate-100">
+      <nav class="m32-tabs max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-1.5 md:gap-2 overflow-x-auto scrollbar-none" role="tablist">
+        <button data-tab="practice" class="m32-tab is-active" role="tab" aria-selected="true">
+          <span class="m32-tab-ic ic-teal"><i class="fa-solid fa-layer-group"></i></span> Luyện theo chuyên đề
+        </button>
+        <button data-tab="exam" class="m32-tab" role="tab" aria-selected="false">
+          <span class="m32-tab-ic ic-orange"><i class="fa-solid fa-stopwatch"></i></span> Thi thử 75 phút
+        </button>
+        <button data-tab="mistakes" class="m32-tab" role="tab" aria-selected="false">
+          <span class="m32-tab-ic ic-rose"><i class="fa-solid fa-triangle-exclamation"></i></span> Sổ tay câu sai
+          <span id="mistake-badge" style="display: none;" class="m32-badge">0</span>
+        </button>
+        <button data-tab="journal" class="m32-tab" role="tab" aria-selected="false">
+          <span class="m32-tab-ic ic-teal"><i class="fa-solid fa-chart-line"></i></span> Nhật ký của tôi
+        </button>
+        <button data-tab="formulas" class="m32-tab" role="tab" aria-selected="false">
+          <span class="m32-tab-ic ic-amber"><i class="fa-solid fa-lightbulb"></i></span> Bí kíp IKMC
+        </button>
+      </nav>
+    </div>
   </header>
 
   <!-- MAIN APP CONTAINER -->
