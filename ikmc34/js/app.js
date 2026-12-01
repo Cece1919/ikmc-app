@@ -4,6 +4,24 @@
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
+// Linh vật Kangaroo vẽ tay (CLB Toán M32) – chỉ để trang trí
+const KANGAROO_SVG = (cls = 'w-12 h-12') => `<svg class="${cls}" viewBox="0 -2 120 114" aria-hidden="true"><g fill="none" stroke="#0A4F48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"> <path d="M42 76 C 26 84, 12 94, 3 107 C 16 101, 32 95, 48 90 Z" fill="#F7943F"/> <path d="M40 86 C 30 70, 36 46, 56 40 C 70 36, 80 44, 82 58 C 84 72, 76 86, 62 90 C 54 92, 46 91, 40 86 Z" fill="#F7943F"/> <path d="M62 52 C 72 56, 74 72, 66 84 C 62 88, 56 86, 56 80 C 56 70, 56 60, 62 52 Z" fill="#FFE0BF" stroke-width="2"/> <path d="M46 86 C 48 96, 56 100, 74 102 C 80 103, 82 98, 76 96 L 60 94" fill="#F7943F"/> <path d="M76 62 C 82 64, 86 66, 88 70" /> <path d="M60 42 C 58 30, 64 20, 74 18 C 82 16, 92 20, 98 24 C 102 27, 101 32, 96 33 C 90 34, 84 36, 80 42 C 74 48, 64 48, 60 42 Z" fill="#F7943F"/> <path d="M68 20 C 64 10, 66 2, 70 1 C 74 3, 75 12, 73 18" fill="#F7943F"/> <path d="M76 18 C 76 8, 80 2, 84 3 C 86 7, 84 14, 80 19" fill="#F7943F"/> <path d="M70 6 C 71 10, 71 13, 70.5 16" stroke="#E06A1B" stroke-width="2"/> <circle cx="84" cy="25" r="2.2" fill="#0A4F48" stroke="none"/> <circle cx="99" cy="27" r="2" fill="#0A4F48" stroke="none"/> <path d="M88 31 C 91 33, 94 33, 96 31" stroke-width="2"/> <circle cx="79" cy="31" r="2.6" fill="#FF9AA8" stroke="none" opacity=".8"/> </g></svg>`;
+
+// Màu riêng cho từng dạng bài (giao diện)
+const CAT_STYLE = {
+  logic:   { c: '#7C3AED', bg: '#F3E8FF', bd: '#DDD6FE' },
+  so:      { c: '#D95F12', bg: '#FFF1E6', bd: '#FFD1A8' },
+  hinh:    { c: '#0F7A6E', bg: '#E6FAF6', bd: '#A8EADD' },
+  dem:     { c: '#B45309', bg: '#FEF9C3', bd: '#FDE68A' },
+  quyluat: { c: '#DB2777', bg: '#FCE7F3', bd: '#FBCFE8' }
+};
+const catStyle = (id) => CAT_STYLE[id] || CAT_STYLE.hinh;
+const catVars = (id) => { const st = catStyle(id); return `--cat:${st.c};--cat-bg:${st.bg};--cat-bd:${st.bd};`; };
+const tierOf = (pts) => pts >= 5 ? 'tier-5' : pts >= 4 ? 'tier-4' : 'tier-3';
+
+// Hình vẽ tay trang trí (bút chì, sách, ngôi sao) – chỉ để trang trí
+const DOODLES = `<svg class="doodle doodle-pencil" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#0A4F48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 50 L44 14 L52 21 L22 57 Z" fill="#FDE68A"/><path d="M44 14 L48 9 C50 7 53 7 55 9 L57 11 C59 13 59 16 57 18 L52 21" fill="#FB7185"/><path d="M14 50 L11 60 L22 57" fill="#FFE0BF"/><path d="M12 56.5 L11 60 L14.5 59" fill="#0A4F48"/><path d="M40 19 L48 26"/></g></svg><svg class="doodle doodle-book" viewBox="0 0 72 56" aria-hidden="true"><g fill="none" stroke="#0A4F48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M36 12 C 28 6, 14 5, 5 8 L 5 48 C 14 45, 28 46, 36 52 Z" fill="#A8EADD"/><path d="M36 12 C 44 6, 58 5, 67 8 L 67 48 C 58 45, 44 46, 36 52 Z" fill="#FFD1A8"/><path d="M12 18 C 18 16, 24 16, 29 18 M12 26 C 18 24, 24 24, 29 26 M43 18 C 48 16, 54 16, 60 18 M43 26 C 48 24, 54 24, 60 26"/></g></svg><svg class="doodle doodle-star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L24.5 15 L36 16 L27 23.5 L30 35 L20 28.5 L10 35 L13 23.5 L4 16 L15.5 15 Z" fill="#FDE047" stroke="#B45309" stroke-width="2" stroke-linejoin="round"/></svg><svg class="doodle doodle-plus" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 4 V26 M4 15 H26" stroke="#7C3AED" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+
 class IkmcApp {
   constructor() {
     this.cfg = window.IKMC_APP_CONFIG || {};
@@ -398,7 +416,7 @@ class IkmcApp {
     if (this.currentLang === 'en' && hasEn) {
       return `<div class="text-slate-800 ${big ? 'text-base md:text-lg' : 'text-base'} font-serif leading-relaxed p-4 bg-blue-50/50 rounded-xl border border-blue-100">${q.questionEn}</div>`;
     }
-    return `<div class="text-slate-800 ${big ? 'text-base md:text-lg' : 'text-base'} leading-relaxed p-4 bg-slate-50 rounded-xl border border-slate-200">${vi}</div>`;
+    return `<div class="qtext text-slate-800 ${big ? 'text-base md:text-lg' : 'text-base'} leading-relaxed">${vi}</div>`;
   }
 
   figuresHtml(q) {
@@ -440,19 +458,18 @@ class IkmcApp {
   optionsHtml(q, handler, state = {}) {
     const n = q.options ? q.options.length : 5;
     const lettersOnly = !q.options;
-    return `<div class="grid ${lettersOnly ? 'grid-cols-5' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3'} gap-2.5">` + LETTERS.slice(0, n).map((L, i) => {
-      let cls = 'bg-white border-slate-200 text-slate-800 hover:border-navy-700 hover:bg-blue-50/50';
-      let dot = 'bg-slate-100 text-navy-900';
-      if (state.picked === L) { cls = 'bg-blue-50 border-navy-900 ring-2 ring-navy-900/20 text-navy-950'; dot = 'bg-navy-900 text-white'; }
+    return `<div class="opt-grid ${lettersOnly ? 'opt-grid-letters' : 'opt-grid-text'}">` + LETTERS.slice(0, n).map((L, i) => {
+      let st = '';
+      if (state.picked === L) st = 'is-picked';
       if (state.correct) {
-        if (L === state.correct) { cls = 'bg-emerald-50 border-emerald-500 text-emerald-900'; dot = 'bg-emerald-600 text-white'; }
-        else if (state.picked === L) { cls = 'bg-rose-50 border-rose-400 text-rose-900'; dot = 'bg-rose-600 text-white'; }
-      }
+        if (L === state.correct) st = 'is-correct';
+        else if (state.picked === L) st = 'is-wrong';
+      } else if (state.picked === L && state.wrong) st = 'is-wrong';
       return `
         <button type="button" ${state.locked ? 'disabled' : `onclick="${handler}'${L}')"`}
-          class="opt-btn w-full text-left px-3 py-2.5 rounded-xl border-2 font-semibold text-sm md:text-base transition-all flex items-center gap-2.5 ${lettersOnly ? 'justify-center' : ''} ${cls} ${state.locked ? 'cursor-default' : 'active:scale-[0.98]'}">
-          <span class="w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center font-black text-sm ${dot}">${L}</span>
-          ${lettersOnly ? '' : `<span>${this.optionText(q, i)}</span>`}
+          class="opt-btn opt-${L} ${st} ${lettersOnly ? 'opt-letter-only' : ''}">
+          <span class="opt-dot">${st === 'is-correct' ? '<i class="fa-solid fa-check"></i>' : st === 'is-wrong' ? '<i class="fa-solid fa-xmark"></i>' : L}</span>
+          ${lettersOnly ? '' : `<span class="opt-text">${this.optionText(q, i)}</span>`}
         </button>`;
     }).join('') + `</div>`;
   }
@@ -464,15 +481,15 @@ class IkmcApp {
 
   solutionHtml(q, compact = false) {
     return `
-      <div class="font-black text-navy-900 flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 pb-2 mb-3">
-        <span class="flex items-center gap-2"><i class="fa-solid fa-graduation-cap text-blue-700"></i> Lời giải chi tiết (CLB Toán M32)</span>
-        <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">Đáp án: ${this.answerLabel(q)}</span>
+      <div class="sol-head">
+        <span class="flex items-center gap-2"><span class="sol-ic"><i class="fa-solid fa-pencil"></i></span> Lời giải chi tiết (CLB Toán M32)</span>
+        <span class="sol-ans"><i class="fa-solid fa-star mr-1"></i>Đáp án: ${this.answerLabel(q)}</span>
       </div>
-      <div class="text-slate-700 ${compact ? 'text-xs md:text-sm' : 'text-sm md:text-base'} leading-relaxed font-serif space-y-2">
-        <div><strong class="font-sans text-navy-900">Phương pháp:</strong> <em>${q.hint}</em></div>
-        <ol class="list-decimal pl-5 space-y-1">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol>
-        <div class="font-sans font-bold text-emerald-700">Đáp án chính xác: ${this.answerLabel(q)}</div>
-        ${q.vocab && this.currentLang !== 'vi' ? `<div class="text-xs text-slate-500 italic font-sans"><i class="fa-solid fa-book-open mr-1"></i> Từ vựng: ${q.vocab}</div>` : ''}
+      <div class="sol-paper text-slate-700 ${compact ? 'text-xs md:text-sm' : 'text-sm md:text-base'} leading-relaxed space-y-2">
+        <div class="sol-method"><strong class="text-navy-900"><i class="fa-solid fa-compass-drafting mr-1 text-amber-500"></i>Phương pháp:</strong> <em>${q.hint}</em></div>
+        <ol class="sol-steps">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+        <div class="font-bold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Đáp án chính xác: ${this.answerLabel(q)}</div>
+        ${q.vocab && this.currentLang !== 'vi' ? `<div class="text-xs text-slate-500 italic"><i class="fa-solid fa-book-open mr-1"></i> Từ vựng: ${q.vocab}</div>` : ''}
       </div>`;
   }
 
@@ -490,7 +507,7 @@ class IkmcApp {
       const active = this.currentCategory === cat.id;
       return `
         <button onclick="window.timoApp.setCategory('${cat.id}')"
-          class="px-3.5 py-1.5 rounded-full text-xs md:text-sm font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap ${active ? 'bg-navy-900 text-white shadow-md ring-2 ring-navy-900/20' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'}">
+          class="cat-chip ${active ? 'is-active' : ''}" style="${cat.id === 'all' ? '--cat:#0A4F48;--cat-bg:#E6FAF6;--cat-bd:#A8EADD;' : catVars(cat.id)}">
           <i class="fa-solid ${cat.icon || 'fa-tag'}"></i><span>${cat.name} (${cat.total} câu)</span>
         </button>`;
     }).join('');
@@ -536,7 +553,7 @@ class IkmcApp {
         <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 font-semibold px-1">
           <span>Đang hiển thị: <strong class="text-navy-900">${questions.length}</strong> câu hỏi</span>
           <label class="flex items-center gap-2">Lọc theo đề:
-            <select onchange="window.timoApp.setSource(this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-navy-900 font-bold text-xs">${srcOptions}</select>
+            <select onchange="window.timoApp.setSource(this.value)" class="src-select">${srcOptions}</select>
           </label>
         </div>
 
@@ -554,52 +571,57 @@ class IkmcApp {
     let feedback = '';
     if (st.checked) {
       feedback = st.isCorrect ? `
-        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 flex flex-wrap items-center justify-between gap-2 text-sm animate-fade-in">
-          <div class="flex items-center gap-2 font-bold"><i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
-            <span>Xuất sắc! Đáp án chính xác: <span class="underline font-black text-emerald-900">${this.answerLabel(q)}</span></span></div>
-          <button onclick="window.timoApp.toggleSolution(${q.id})" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline">Xem lời giải chi tiết</button>
+        <div class="fb fb-ok animate-pop">
+          <div class="fb-mascot">${KANGAROO_SVG('w-14 h-14 kangaroo-hop')}</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-black text-emerald-800 text-base flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> Xuất sắc! Đáp án chính xác: <span class="underline">${this.answerLabel(q)}</span></div>
+            <button onclick="window.timoApp.toggleSolution(${q.id})" class="mt-1 text-xs font-bold text-emerald-700 hover:text-emerald-900 underline">Xem lời giải chi tiết</button>
+          </div>
         </div>` : `
-        <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 flex flex-wrap items-center justify-between gap-2 text-sm animate-fade-in">
-          <div class="flex items-center gap-2 font-semibold"><i class="fa-solid fa-circle-xmark text-rose-600 text-lg"></i>
-            <span>Chưa chính xác! Câu này đã được lưu vào Sổ tay câu sai của bạn.</span></div>
-          <div class="flex gap-2">
-            <button onclick="window.timoApp.retryPractice(${q.id})" class="text-xs font-bold text-navy-900 bg-white border border-slate-200 hover:bg-slate-50 px-3 py-1 rounded-lg"><i class="fa-solid fa-rotate-left mr-1"></i> Làm lại</button>
-            <button onclick="window.timoApp.toggleHint(${q.id})" class="text-xs font-bold text-amber-700 bg-amber-100 hover:bg-amber-200 px-3 py-1 rounded-lg"><i class="fa-solid fa-lightbulb mr-1"></i> Xem gợi ý</button>
+        <div class="fb fb-bad animate-shake">
+          <div class="fb-ic"><i class="fa-solid fa-circle-xmark"></i></div>
+          <div class="flex-1 min-w-0">
+            <div class="font-bold text-rose-800">Chưa chính xác! Câu này đã được lưu vào Sổ tay câu sai của bạn.</div>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button onclick="window.timoApp.retryPractice(${q.id})" class="chip-btn chip-navy"><i class="fa-solid fa-rotate-left"></i> Làm lại</button>
+              <button onclick="window.timoApp.toggleHint(${q.id})" class="chip-btn chip-amber"><i class="fa-solid fa-lightbulb"></i> Xem gợi ý</button>
+            </div>
           </div>
         </div>`;
     }
-    const optState = st.checked ? { picked: st.answer, correct: st.isCorrect ? st.answer : null, locked: st.isCorrect } : {};
+    const optState = st.checked ? { picked: st.answer, correct: st.isCorrect ? st.answer : null, wrong: !st.isCorrect, locked: st.isCorrect } : {};
+    const cs = catStyle(q.categoryId);
     return `
-      <div id="q-card-${q.id}" class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all p-5 md:p-6 relative">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 border-b border-slate-100 pb-3">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl bg-navy-900 text-white font-extrabold flex items-center justify-center text-sm shadow">${q.topicIndex || q.qNum}</span>
-            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-700">${q.category}</span>
-            <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200"><i class="fa-solid fa-bookmark mr-1 text-blue-500"></i>${q.source} · ${q.points} điểm</span>
+      <div id="q-card-${q.id}" class="qcard ${st.checked ? (st.isCorrect ? 'qcard-ok' : 'qcard-bad') : ''}" style="${catVars(q.categoryId)}">
+        <div class="qcard-head">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="qnum">${q.topicIndex || q.qNum}</span>
+            <span class="cat-pill"><i class="fa-solid ${(this.topicsData && (this.topicsData.categories.find(c => c.id === q.categoryId) || {}).icon) || 'fa-shapes'}"></i> ${q.category}</span>
+            <span class="src-pill ${tierOf(q.points)}"><i class="fa-solid fa-bookmark"></i>${q.source} · ${q.points} điểm</span>
           </div>
           <div class="flex items-center gap-2">
-            ${m ? `<span class="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i> Sai ${m.count} lần</span>` : ''}
-            <button onclick="window.timoApp.toggleHint(${q.id})" class="text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1"><i class="fa-regular fa-lightbulb"></i> Gợi ý</button>
-            <button onclick="window.timoApp.openScratchpadForQuestion(${q.id})" class="text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1"><i class="fa-solid fa-pen-to-square"></i> Nháp</button>
+            ${m ? `<span class="chip-btn chip-rose cursor-default"><i class="fa-solid fa-triangle-exclamation"></i> Sai ${m.count} lần</span>` : ''}
+            <button onclick="window.timoApp.toggleHint(${q.id})" class="chip-btn chip-amber"><i class="fa-regular fa-lightbulb"></i> Gợi ý</button>
+            <button onclick="window.timoApp.openScratchpadForQuestion(${q.id})" class="chip-btn chip-teal"><i class="fa-solid fa-pen-to-square"></i> Nháp</button>
           </div>
         </div>
         ${this.questionTextHtml(q)}
         ${this.figuresHtml(q)}
-        <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
+        <div class="mt-5 space-y-3">
           <div class="flex items-center justify-between gap-3">
-            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Chọn đáp án:</span>
-            <button onclick="window.timoApp.toggleSolution(${q.id})" class="text-xs md:text-sm font-semibold text-slate-600 hover:text-navy-900 flex items-center gap-1">
-              <span>Lời giải chi tiết</span><i class="fa-solid fa-chevron-down text-[10px] transition-transform" id="sol-icon-${q.id}"></i>
+            <span class="opt-label"><i class="fa-solid fa-hand-pointer"></i> Chọn đáp án:</span>
+            <button onclick="window.timoApp.toggleSolution(${q.id})" class="text-xs md:text-sm font-bold text-slate-500 hover:text-navy-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-book-open text-amber-500"></i><span>Lời giải chi tiết</span><i class="fa-solid fa-chevron-down text-[10px] transition-transform" id="sol-icon-${q.id}"></i>
             </button>
           </div>
           ${this.optionsHtml(q, `window.timoApp.checkPracticeAnswer(${q.id}, `, optState)}
         </div>
-        <div class="mt-3">${feedback}</div>
-        <div id="hint-box-${q.id}" class="hidden mt-3 p-4 bg-amber-50/80 border border-amber-200 rounded-xl text-slate-800 text-sm">
+        <div class="mt-4">${feedback}</div>
+        <div id="hint-box-${q.id}" class="hidden mt-3 hint-box">
           <div class="font-bold text-amber-900 flex items-center gap-1.5 mb-1"><i class="fa-solid fa-lightbulb text-amber-500"></i> Gợi ý tư duy:</div>
-          <div class="text-slate-700 leading-relaxed font-serif">${q.hint}</div>
+          <div class="text-slate-700 leading-relaxed">${q.hint}</div>
         </div>
-        <div id="solution-box-${q.id}" class="hidden mt-4 p-5 bg-gradient-to-br from-slate-50 to-blue-50/30 border border-blue-200 rounded-2xl">${this.solutionHtml(q)}</div>
+        <div id="solution-box-${q.id}" class="hidden mt-4 sol-box">${this.solutionHtml(q)}</div>
       </div>`;
   }
 
@@ -645,52 +667,59 @@ class IkmcApp {
         const sel = idx === this.currentExamIndex;
         const b = best[ex.id];
         return `
-          <div onclick="window.timoApp.selectExam(${idx})"
-            class="cursor-pointer p-3.5 md:p-4 rounded-2xl border-2 transition-all flex items-center justify-between text-left ${sel ? 'border-navy-900 bg-blue-50/70 shadow-md ring-2 ring-navy-900/10' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'}">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-xl ${sel ? 'bg-navy-900 text-white' : (ex.isPractice ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700')} font-black flex items-center justify-center text-xs shadow-sm flex-shrink-0">Đề ${idx + 1}</div>
-              <div>
+          <div onclick="window.timoApp.selectExam(${idx})" class="ex-tile ${sel ? 'is-sel' : ''} ${ex.isPractice ? 'is-practice' : ''}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="ex-num">Đề ${idx + 1}</div>
+              <div class="min-w-0">
                 <div class="font-extrabold text-navy-950 text-sm md:text-base">${ex.title.replace(/^Đề số \d+: /, '')}</div>
-                <div class="text-xs text-slate-500 font-medium">${ex.totalQuestions} câu trắc nghiệm • ${ex.timeMinutes} phút • tối đa ${ex.maxScore} điểm${b ? ` • <span class="text-emerald-700 font-bold">Điểm cao nhất: ${this.fmt(b.score)}</span>` : ''}</div>
+                <div class="text-xs text-slate-500 font-medium">${ex.totalQuestions} câu trắc nghiệm • ${ex.timeMinutes} phút • tối đa ${ex.maxScore} điểm${b ? ` • <span class="ex-best"><i class="fa-solid fa-trophy"></i> Điểm cao nhất: ${this.fmt(b.score)}</span>` : ''}</div>
               </div>
             </div>
             <div class="flex-shrink-0 ml-2">
-              ${sel ? '<span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-900 text-white flex items-center gap-1 shadow-sm"><i class="fa-solid fa-check"></i><span class="hidden sm:inline"> Đang chọn</span></span>'
-                    : '<span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap">Chọn<span class="hidden sm:inline"> đề này</span></span>'}
+              ${sel ? '<span class="ex-pick is-on"><i class="fa-solid fa-check"></i><span class="hidden sm:inline"> Đang chọn</span></span>'
+                    : '<span class="ex-pick">Chọn<span class="hidden sm:inline"> đề này</span></span>'}
             </div>
           </div>`;
       }).join('');
       const ex = this.data;
+      const tile = (c, bg, ic, k, v, s) => `<div class="stat-tile" style="--tc:${c};--tb:${bg}"><div class="stat-ic"><i class="fa-solid ${ic}"></i></div><div class="stat-k">${k}</div><div class="stat-v">${v}</div><div class="stat-s">${s}</div></div>`;
       container.innerHTML = `
-        <div class="max-w-3xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-xl p-6 md:p-10 text-center space-y-6">
-          <div class="w-20 h-20 mx-auto rounded-3xl bg-navy-900 text-white flex items-center justify-center text-3xl shadow-lg shadow-navy-950/20"><i class="fa-solid fa-stopwatch"></i></div>
-          <div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-100 text-navy-900 mb-2">Phòng thi giả lập IKMC</span>
-            <h2 class="text-2xl md:text-3xl font-black text-navy-950 tracking-tight">Thi thử Kangaroo IKMC ${this.cfg.LEVEL_NAME} (${this.cfg.GRADES})</h2>
-            <p class="text-slate-500 text-sm md:text-base mt-2">${this.mockExams.length} đề: đề thật IKMC 2021 – 2026 (song ngữ) và 2 đề tự luyện | Bản quyền biên soạn CLB Toán M32</p>
+        <div class="max-w-3xl mx-auto space-y-5 animate-pop">
+          <div class="page-hero">
+            ${DOODLES}
+            <div class="relative flex flex-col sm:flex-row items-center gap-4 md:gap-6 text-center sm:text-left">
+              <div class="hero-mascot">${KANGAROO_SVG('w-20 h-20 md:w-24 md:h-24 kangaroo-hop')}<span class="hero-badge"><i class="fa-solid fa-stopwatch"></i></span></div>
+              <div class="min-w-0">
+                <span class="eyebrow">Phòng thi giả lập IKMC</span>
+                <h2 class="text-2xl md:text-3xl font-black text-navy-950 tracking-tight mt-2">Thi thử Kangaroo IKMC ${this.cfg.LEVEL_NAME} (${this.cfg.GRADES})</h2>
+                <p class="text-slate-500 text-sm md:text-base mt-2">${this.mockExams.length} đề: đề thật IKMC 2021 – 2026 (song ngữ) và 2 đề tự luyện | Bản quyền biên soạn CLB Toán M32</p>
+              </div>
+            </div>
           </div>
-          <div class="text-left space-y-2.5">
-            <label class="text-xs font-extrabold uppercase tracking-wider text-slate-500 block"><i class="fa-solid fa-layer-group text-blue-600 mr-1"></i> Chọn đề thi:</label>
-            <div class="space-y-2">${selector}</div>
+          <div class="panel space-y-3">
+            <label class="opt-label block"><i class="fa-solid fa-layer-group"></i> Chọn đề thi:</label>
+            <div class="space-y-2.5">${selector}</div>
           </div>
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 py-2 text-left">
-            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200"><div class="text-slate-400 text-xs font-bold uppercase">Thời gian</div><div class="text-xl font-black text-navy-900 mt-1">${ex.timeMinutes} Phút</div><div class="text-[11px] text-slate-500">Đếm ngược liên tục</div></div>
-            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200"><div class="text-slate-400 text-xs font-bold uppercase">Số lượng câu</div><div class="text-xl font-black text-navy-900 mt-1">${ex.totalQuestions} Câu</div><div class="text-[11px] text-slate-500">3 phần 3 – 4 – 5 điểm</div></div>
-            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200"><div class="text-slate-400 text-xs font-bold uppercase">Thang điểm</div><div class="text-xl font-black text-navy-900 mt-1">${ex.maxScore} Điểm</div><div class="text-[11px] text-slate-500">Tặng sẵn ${ex.totalQuestions} điểm</div></div>
-            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200"><div class="text-slate-400 text-xs font-bold uppercase">Hình thức</div><div class="text-xl font-black text-navy-900 mt-1">Trắc nghiệm</div><div class="text-[11px] text-slate-500">5 phương án A – E</div></div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+            ${tile('#0F7A6E', '#E6FAF6', 'fa-stopwatch', 'Thời gian', `${ex.timeMinutes} Phút`, 'Đếm ngược liên tục')}
+            ${tile('#D95F12', '#FFF1E6', 'fa-list-ol', 'Số lượng câu', `${ex.totalQuestions} Câu`, '3 phần 3 – 4 – 5 điểm')}
+            ${tile('#7C3AED', '#F3E8FF', 'fa-star', 'Thang điểm', `${ex.maxScore} Điểm`, `Tặng sẵn ${ex.totalQuestions} điểm`)}
+            ${tile('#B45309', '#FEF9C3', 'fa-circle-check', 'Hình thức', 'Trắc nghiệm', '5 phương án A – E')}
           </div>
-          <div class="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-left text-xs md:text-sm text-amber-900 space-y-1.5">
-            <div class="font-bold flex items-center gap-1.5 text-amber-950"><i class="fa-solid fa-circle-info text-amber-600"></i> Quy chế phòng thi IKMC:</div>
-            <ul class="list-disc list-inside space-y-1 text-slate-700 font-serif">
+          <div class="rule-note">
+            <div class="font-bold flex items-center gap-2 text-amber-950 mb-2"><span class="rule-ic"><i class="fa-solid fa-circle-info"></i></span> Quy chế phòng thi IKMC:</div>
+            <ul class="rule-list">
               <li>Không dùng máy tính bỏ túi. Mỗi câu chỉ chọn 1 đáp án A, B, C, D hoặc E.</li>
               <li>Câu đúng được 3, 4 hoặc 5 điểm theo phần. Câu sai bị trừ 1/4 số điểm của câu đó.</li>
               <li>Câu bỏ trống không được điểm và không bị trừ. Không chắc chắn thì nên bỏ trống.</li>
               <li>Dùng nút "Bảng nháp" ở góc trên nếu cần tính toán hoặc vẽ hình.</li>
             </ul>
           </div>
-          <button onclick="window.timoApp.startExam()" class="w-full md:w-auto px-10 py-4 bg-gradient-to-r from-navy-900 to-blue-800 hover:from-navy-800 hover:to-blue-700 text-white font-extrabold text-base md:text-lg rounded-2xl shadow-xl shadow-navy-900/25 transition-all transform hover:-translate-y-0.5 active:translate-y-0">
-            <i class="fa-solid fa-play mr-2"></i> Bắt đầu làm ${ex.title.replace(/^Đề số \d+: /, '')} ngay
-          </button>
+          <div class="text-center pb-2">
+            <button onclick="window.timoApp.startExam()" class="btn-cta w-full md:w-auto">
+              <i class="fa-solid fa-play mr-2"></i> Bắt đầu làm ${ex.title.replace(/^Đề số \d+: /, '')} ngay
+            </button>
+          </div>
         </div>`;
       return;
     }
@@ -704,74 +733,79 @@ class IkmcApp {
       const isCur = idx === this.examState.currentQuestionIndex;
       const isAns = !!this.examState.answers[q.id];
       const fl = !!this.examState.flags[q.id];
-      let c = 'bg-slate-100 text-slate-700 border-slate-200';
-      if (fl) c = 'bg-amber-400 text-navy-950 font-bold border-amber-500 shadow-sm';
-      else if (isAns) c = 'bg-emerald-600 text-white font-bold border-emerald-700';
-      if (isCur) c += ' ring-2 ring-navy-900 ring-offset-2';
-      return `<button onclick="window.timoApp.jumpToQuestion(${idx})" class="w-9 h-9 rounded-xl border text-xs font-bold transition-all flex items-center justify-center relative ${c}">${idx + 1}${fl ? '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-600 rounded-full"></span>' : ''}</button>`;
+      const c = `qchip ${fl ? 'is-flag' : isAns ? 'is-done' : ''} ${isCur ? 'is-cur' : ''} ${tierOf(q.points)}`;
+      return `<button onclick="window.timoApp.jumpToQuestion(${idx})" class="${c}" title="Câu ${idx + 1}">${idx + 1}${fl ? '<i class="fa-solid fa-flag qchip-flag"></i>' : isAns ? `<span class="qchip-ans">${this.examState.answers[q.id]}</span>` : ''}</button>`;
     }).join('');
 
+    const pctDone = Math.round((answered / N) * 100);
+    const low = this.examState.timeRemaining <= 5 * 60;
     container.innerHTML = `
-      <div class="space-y-6">
-        <div class="bg-navy-900 text-white rounded-2xl p-4 md:p-5 shadow-xl flex items-center justify-between sticky top-4 z-20">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-lg"><i class="fa-solid fa-clock-rotate-left"></i></div>
+      <div class="space-y-5">
+        <div class="exam-bar sticky top-[7.5rem] md:top-[8.5rem] z-20">
+          <div class="exam-timer ${low ? 'is-low' : ''}">
+            <div class="exam-timer-ic"><i class="fa-solid fa-stopwatch"></i></div>
             <div>
-              <div class="text-xs text-slate-300 uppercase tracking-wider font-semibold">Thời gian còn lại</div>
-              <div id="exam-timer-display" class="text-xl md:text-2xl font-black font-mono tracking-tight text-amber-400">${this.formatTime(this.examState.timeRemaining)}</div>
+              <div class="text-[10px] md:text-xs text-slate-500 uppercase tracking-wider font-bold">Thời gian còn lại</div>
+              <div id="exam-timer-display" class="exam-timer-num">${this.formatTime(this.examState.timeRemaining)}</div>
             </div>
           </div>
-          <div class="hidden sm:flex items-center gap-4">
-            <div class="text-right"><div class="text-xs text-slate-300 font-semibold">Tiến độ làm bài</div><div class="text-base font-bold">${answered} / ${N} câu</div></div>
-            <div class="w-24 bg-white/20 rounded-full h-2 overflow-hidden"><div class="bg-emerald-400 h-full rounded-full transition-all" style="width:${(answered / N) * 100}%"></div></div>
+          <div class="exam-progress">
+            <div class="flex items-center justify-between text-[11px] md:text-xs font-bold text-slate-500 mb-1.5">
+              <span>Tiến độ làm bài</span><span class="text-navy-900">${answered} / ${N} câu</span>
+            </div>
+            <div class="hop-track">
+              <div class="hop-fill" style="width:${pctDone}%"></div>
+              <div class="hop-roo" style="left:${pctDone}%">${KANGAROO_SVG('w-9 h-9 md:w-10 md:h-10')}</div>
+              <div class="hop-flag"><i class="fa-solid fa-flag-checkered"></i></div>
+            </div>
           </div>
-          <button onclick="window.timoApp.confirmSubmitExam()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-black text-xs md:text-sm rounded-xl shadow-lg transition-all active:scale-95 flex items-center gap-1.5"><i class="fa-solid fa-paper-plane"></i><span>Nộp bài</span></button>
+          <button onclick="window.timoApp.confirmSubmitExam()" class="btn-submit"><i class="fa-solid fa-paper-plane"></i><span>Nộp bài</span></button>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          <div class="lg:col-span-3 space-y-6 min-w-0">
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 md:p-8 relative">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+          <div class="lg:col-span-3 min-w-0">
+            <div class="qcard qcard-exam" style="${catVars(cur.categoryId)}">
+              <div class="qcard-head">
                 <div class="flex items-center gap-3">
-                  <span class="px-3.5 h-8 rounded-xl bg-navy-900 text-white font-black flex items-center justify-center text-sm shadow whitespace-nowrap">Câu ${cur.qNum}</span>
-                  <div>
-                    <div class="text-xs font-bold text-slate-700 uppercase tracking-wider">${cur.skip ? 'Không tính điểm' : cur.points + ' điểm'}</div>
-                    <div class="text-[11px] text-slate-400">${cur.category}</div>
+                  <span class="qnum-big ${tierOf(cur.points)}"><small>Câu</small>${cur.qNum}</span>
+                  <div class="space-y-1">
+                    <div class="pts-pill ${tierOf(cur.points)}">${cur.skip ? 'Không tính điểm' : `<i class="fa-solid fa-star"></i> ${cur.points} điểm`}</div>
+                    <div class="cat-pill"><i class="fa-solid ${(this.topicsData && (this.topicsData.categories.find(c => c.id === cur.categoryId) || {}).icon) || 'fa-shapes'}"></i> ${cur.category}</div>
                   </div>
                 </div>
                 <div class="flex items-center gap-2">
-                  <button onclick="window.timoApp.toggleExamFlag(${cur.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${flagged ? 'bg-amber-400 text-navy-950 border-amber-500 shadow' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
-                    <i class="fa-${flagged ? 'solid' : 'regular'} fa-flag text-sm"></i><span>${flagged ? 'Đã đánh dấu' : 'Xem lại sau'}</span></button>
-                  <button onclick="window.timoApp.openScratchpadForQuestion(${cur.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors flex items-center gap-1.5"><i class="fa-solid fa-pen-nib"></i><span>Nháp</span></button>
+                  <button onclick="window.timoApp.toggleExamFlag(${cur.id})" class="chip-btn ${flagged ? 'chip-flag-on' : 'chip-ghost'}">
+                    <i class="fa-${flagged ? 'solid' : 'regular'} fa-flag"></i><span>${flagged ? 'Đã đánh dấu' : 'Xem lại sau'}</span></button>
+                  <button onclick="window.timoApp.openScratchpadForQuestion(${cur.id})" class="chip-btn chip-teal"><i class="fa-solid fa-pen-nib"></i><span>Nháp</span></button>
                 </div>
               </div>
               ${this.questionTextHtml(cur, true)}
               ${this.figuresHtml(cur)}
-              <div class="mt-6 pt-6 border-t border-slate-100">
-                <div class="flex items-center justify-between mb-2">
-                  <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Đáp án của bạn:</label>
-                  ${this.examState.answers[cur.id] ? `<button onclick="window.timoApp.saveExamAnswer(${cur.id}, '')" class="text-xs font-semibold text-slate-500 hover:text-rose-600"><i class="fa-solid fa-eraser mr-1"></i> Bỏ chọn</button>` : ''}
+              <div class="mt-6">
+                <div class="flex items-center justify-between mb-2.5">
+                  <label class="opt-label"><i class="fa-solid fa-hand-pointer"></i> Đáp án của bạn:</label>
+                  ${this.examState.answers[cur.id] ? `<button onclick="window.timoApp.saveExamAnswer(${cur.id}, '')" class="text-xs font-bold text-slate-400 hover:text-rose-600"><i class="fa-solid fa-eraser mr-1"></i> Bỏ chọn</button>` : ''}
                 </div>
                 ${this.optionsHtml(cur, `window.timoApp.saveExamAnswer(${cur.id}, `, { picked: this.examState.answers[cur.id] })}
               </div>
-              <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between">
-                <button onclick="window.timoApp.prevExamQuestion()" ${this.examState.currentQuestionIndex === 0 ? 'disabled' : ''} class="px-4 md:px-5 py-2.5 rounded-xl text-sm font-bold border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> Câu trước</button>
-                <span class="text-xs font-semibold text-slate-400">Câu ${this.examState.currentQuestionIndex + 1} / ${N}</span>
+              <div class="mt-7 pt-4 border-t border-dashed border-slate-200 flex items-center justify-between gap-2">
+                <button onclick="window.timoApp.prevExamQuestion()" ${this.examState.currentQuestionIndex === 0 ? 'disabled' : ''} class="btn-nav btn-nav-ghost"><i class="fa-solid fa-arrow-left"></i> Câu trước</button>
+                <span class="text-xs font-bold text-slate-400 whitespace-nowrap">${this.examState.currentQuestionIndex + 1} / ${N}</span>
                 ${this.examState.currentQuestionIndex === N - 1
-                  ? `<button onclick="window.timoApp.confirmSubmitExam()" class="px-4 md:px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition-all flex items-center gap-2">Nộp bài <i class="fa-solid fa-check-double"></i></button>`
-                  : `<button onclick="window.timoApp.nextExamQuestion()" class="px-4 md:px-5 py-2.5 rounded-xl text-sm font-bold bg-navy-900 hover:bg-navy-800 text-white shadow-md transition-all flex items-center gap-2">Câu tiếp <i class="fa-solid fa-arrow-right"></i></button>`}
+                  ? `<button onclick="window.timoApp.confirmSubmitExam()" class="btn-nav btn-nav-green">Nộp bài <i class="fa-solid fa-check-double"></i></button>`
+                  : `<button onclick="window.timoApp.nextExamQuestion()" class="btn-nav btn-nav-orange">Câu tiếp <i class="fa-solid fa-arrow-right"></i></button>`}
               </div>
             </div>
           </div>
-          <div class="space-y-4">
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
-              <h3 class="font-extrabold text-navy-950 text-sm flex items-center justify-between"><span>Danh sách câu hỏi</span><span class="text-xs font-semibold text-slate-400">${answered}/${N} đã làm</span></h3>
+          <div>
+            <div class="side-card lg:sticky lg:top-[15rem]">
+              <h3 class="font-extrabold text-navy-950 text-sm flex items-center justify-between"><span><i class="fa-solid fa-table-cells text-amber-500 mr-1.5"></i>Danh sách câu hỏi</span><span class="text-xs font-semibold text-slate-400">${answered}/${N} đã làm</span></h3>
               <div class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 gap-2">${chips}</div>
-              <div class="pt-3 border-t border-slate-100 space-y-2 text-xs text-slate-500 font-medium">
-                <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-md bg-emerald-600"></span> Đã chọn đáp án</div>
-                <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-md bg-amber-400"></span> Đã đánh dấu xem lại</div>
-                <div class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-md bg-slate-100 border border-slate-200"></span> Chưa trả lời</div>
+              <div class="pt-3 border-t border-slate-100 grid grid-cols-1 gap-1.5 text-xs text-slate-500 font-semibold">
+                <div class="flex items-center gap-2"><span class="legend-dot bg-[#0F7A6E]"></span> Đã chọn đáp án</div>
+                <div class="flex items-center gap-2"><span class="legend-dot bg-[#F7943F]"></span> Đã đánh dấu xem lại</div>
+                <div class="flex items-center gap-2"><span class="legend-dot bg-white border-2 border-slate-200"></span> Chưa trả lời</div>
               </div>
-              <button onclick="window.timoApp.confirmSubmitExam()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm rounded-xl shadow-md transition-all active:scale-95 flex items-center justify-center gap-2"><i class="fa-solid fa-check-double"></i> Nộp bài thi</button>
+              <button onclick="window.timoApp.confirmSubmitExam()" class="btn-submit w-full justify-center py-3"><i class="fa-solid fa-check-double"></i> Nộp bài thi</button>
             </div>
           </div>
         </div>
@@ -786,6 +820,7 @@ class IkmcApp {
       this.examState.timeRemaining--;
       const d = document.getElementById('exam-timer-display');
       if (d) d.textContent = this.formatTime(this.examState.timeRemaining);
+      if (d && this.examState.timeRemaining <= 300) { const t = d.closest('.exam-timer'); if (t) t.classList.add('is-low'); }
       if (this.examState.timeRemaining <= 0) {
         clearInterval(this.examState.timerInterval);
         alert(`Đã hết ${mins} phút thi quy định! Hệ thống đang tự động nộp bài.`);
@@ -866,57 +901,67 @@ class IkmcApp {
   renderExamResult(container) {
     const res = this.examState.results;
     if (!res) return;
-    const catCards = Object.values(res.categoryScores).filter(c => c.total).map(c => `
-      <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-1.5">
-        <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-700"><span>${c.name}</span><span class="text-navy-900 whitespace-nowrap">${c.correct}/${c.total} câu</span></div>
-        <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-navy-900 h-full rounded-full transition-all" style="width:${(c.correct / c.total) * 100}%"></div></div>
+    const catList = Object.entries(res.categoryScores).filter(([, c]) => c.total);
+    const catCards = catList.map(([id, c]) => `
+      <div class="res-cat" style="${catVars(id)}">
+        <div class="flex items-center justify-between gap-2 text-xs font-bold text-slate-700"><span>${c.name}</span><span class="res-cat-n whitespace-nowrap">${c.correct}/${c.total} câu</span></div>
+        <div class="res-bar"><div style="width:${(c.correct / c.total) * 100}%"></div></div>
       </div>`).join('');
-    const badge = { ok: ['bg-emerald-100 text-emerald-800', 'fa-check', 'Đúng'], bad: ['bg-rose-100 text-rose-800', 'fa-xmark', 'Sai'], blank: ['bg-slate-100 text-slate-600', 'fa-minus', 'Bỏ trống'], void: ['bg-slate-100 text-slate-600', 'fa-minus', 'Không tính điểm'] };
+    const badge = { ok: ['rv-b-ok', 'fa-check', 'Đúng'], bad: ['rv-b-bad', 'fa-xmark', 'Sai'], blank: ['rv-b-blank', 'fa-minus', 'Bỏ trống'], void: ['rv-b-blank', 'fa-minus', 'Không tính điểm'] };
     const review = res.details.map(d => {
       const q = d.q, b = badge[d.status];
       const pts = d.status === 'ok' ? ` (+${q.points}đ)` : (d.status === 'bad' ? ` (−${this.fmt(q.points / 4)}đ)` : '');
       return `
-        <div class="p-4 rounded-2xl border ${d.status === 'ok' ? 'bg-emerald-50/40 border-emerald-200' : (d.status === 'bad' ? 'bg-rose-50/40 border-rose-200' : 'bg-slate-50 border-slate-200')} space-y-2">
+        <div class="rv-card rv-${d.status === 'ok' ? 'ok' : (d.status === 'bad' ? 'bad' : 'blank')}">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-sm text-navy-950">Câu ${q.qNum}: ${q.category}</span>
-            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap ${b[0]}"><i class="fa-solid ${b[1]} mr-1"></i> ${b[2]}${pts}</span>
+            <span class="font-bold text-sm text-navy-950 flex items-center gap-2"><span>Câu ${q.qNum}: ${q.category}</span></span>
+            <span class="rv-badge ${b[0]}"><i class="fa-solid ${b[1]} mr-1"></i> ${b[2]}${pts}</span>
           </div>
-          <div class="text-xs text-slate-600 font-serif line-clamp-3">${this.currentLang === 'en' && q.questionEn ? q.questionEn : q.questionVi}</div>
-          <div class="flex flex-wrap items-center gap-4 text-xs pt-2 border-t border-slate-200/60">
+          <div class="text-xs text-slate-600 line-clamp-3">${this.currentLang === 'en' && q.questionEn ? q.questionEn : q.questionVi}</div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs pt-2 border-t border-dashed border-slate-200">
             <div>Bạn chọn: <strong class="${d.status === 'ok' ? 'text-emerald-700' : 'text-rose-700'}">${d.userAns}</strong></div>
             <div>Đáp án đúng: <strong class="text-navy-900">${this.answerLabel(q)}</strong></div>
-            <button onclick="window.timoApp.toggleSolution(${q.id})" class="text-blue-700 font-bold hover:underline ml-auto">Xem đề & lời giải chi tiết</button>
+            <button onclick="window.timoApp.toggleSolution(${q.id})" class="chip-btn chip-teal ml-auto"><i class="fa-solid fa-book-open"></i> Xem đề & lời giải chi tiết</button>
           </div>
           <div id="solution-box-${q.id}" class="hidden mt-3 p-4 bg-white rounded-xl border border-slate-200">
             ${this.questionTextHtml(q)}${this.figuresHtml(q)}
-            ${q.options ? `<div class="text-sm text-slate-700 mb-3 flex flex-wrap gap-x-5 gap-y-1">${q.options.map((o, i) => `<span><b>(${LETTERS[i]})</b> ${o}</span>`).join('')}</div>` : ''}
+            ${q.options ? `<div class="text-sm text-slate-700 my-3 flex flex-wrap gap-x-5 gap-y-1">${q.options.map((o, i) => `<span><b>(${LETTERS[i]})</b> ${o}</span>`).join('')}</div>` : ''}
             ${this.solutionHtml(q, true)}
           </div>
         </div>`;
     }).join('');
+    const pct = Math.max(0, Math.min(100, 100 * res.score / res.maxScore));
     container.innerHTML = `
-      <div class="max-w-4xl mx-auto space-y-8 animate-fade-in">
-        <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-blue-900 rounded-3xl p-6 md:p-10 text-white shadow-2xl text-center space-y-6 relative overflow-hidden">
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400 text-navy-950 shadow"><i class="fa-solid ${res.medal.icon}"></i> ${res.medal.name}</div>
-          <div>
-            <div class="text-slate-300 text-sm font-semibold uppercase tracking-wider">${res.title}</div>
-            <div class="text-5xl md:text-7xl font-black text-amber-400 tracking-tight mt-1 font-mono">${this.fmt(res.score)} <span class="text-2xl md:text-3xl font-bold text-white">/ ${res.maxScore}</span></div>
-            <p class="text-slate-300 text-sm mt-2">Đúng <strong>${res.correctCount}</strong>, sai <strong>${res.wrongCount}</strong>, bỏ trống <strong>${res.blankCount}</strong> / ${res.totalQuestions} câu · Thời gian <strong>${res.timeSpent}</strong></p>
-            <p class="text-slate-400 text-xs mt-1">Cách tính IKMC: ${res.totalQuestions} điểm tặng sẵn + điểm câu đúng − 1/4 điểm mỗi câu sai.</p>
+      <div class="max-w-4xl mx-auto space-y-6 animate-pop">
+        <div class="res-hero">
+          ${DOODLES}
+          <div class="relative res-grid">
+            <div class="res-ring mx-auto" style="--p:${pct}">
+              <div class="res-ring-in">${KANGAROO_SVG('w-16 h-16 md:w-20 md:h-20 kangaroo-hop')}</div>
+            </div>
+            <div class="text-center md:text-left space-y-3">
+              <div class="res-medal"><i class="fa-solid ${res.medal.icon}"></i> ${res.medal.name}</div>
+              <div>
+                <div class="text-slate-500 text-sm font-bold uppercase tracking-wider">${res.title}</div>
+                <div class="res-score">${this.fmt(res.score)} <span>/ ${res.maxScore}</span></div>
+                <p class="text-slate-600 text-sm mt-1">Đúng <strong class="text-emerald-700">${res.correctCount}</strong>, sai <strong class="text-rose-600">${res.wrongCount}</strong>, bỏ trống <strong>${res.blankCount}</strong> / ${res.totalQuestions} câu · Thời gian <strong>${res.timeSpent}</strong></p>
+                <p class="text-slate-400 text-xs mt-1">Cách tính IKMC: ${res.totalQuestions} điểm tặng sẵn + điểm câu đúng − 1/4 điểm mỗi câu sai.</p>
+              </div>
+            </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-${Math.min(5, Object.values(res.categoryScores).filter(c => c.total).length)} gap-3 pt-4 border-t border-white/10 text-left text-slate-900">${catCards}</div>
-          <div class="pt-4 flex flex-wrap items-center justify-center gap-3">
-            <button onclick="window.timoApp.startExam()" class="px-6 py-3 bg-white text-navy-900 hover:bg-slate-100 font-extrabold text-sm rounded-xl shadow-lg transition-all"><i class="fa-solid fa-rotate-right mr-1.5"></i> Thi lại đề này</button>
-            <button onclick="window.timoApp.backToExamList()" class="px-6 py-3 bg-white/20 hover:bg-white/30 text-white font-extrabold text-sm rounded-xl shadow-lg transition-all"><i class="fa-solid fa-layer-group mr-1.5"></i> Đổi đề thi khác</button>
-            <button onclick="window.timoApp.switchTab('journal')" class="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-extrabold text-sm rounded-xl shadow-lg transition-all"><i class="fa-solid fa-chart-line mr-1.5"></i> Xem nhật ký thi</button>
+          <div class="relative grid grid-cols-1 sm:grid-cols-2 md:grid-cols-${Math.min(5, catList.length)} gap-3 pt-5 mt-5 border-t border-dashed border-teal-100 text-left">${catCards}</div>
+          <div class="relative pt-5 flex flex-wrap items-center justify-center gap-3">
+            <button onclick="window.timoApp.startExam()" class="btn-nav btn-nav-green"><i class="fa-solid fa-rotate-right"></i> Thi lại đề này</button>
+            <button onclick="window.timoApp.backToExamList()" class="btn-nav btn-nav-ghost"><i class="fa-solid fa-layer-group"></i> Đổi đề thi khác</button>
+            <button onclick="window.timoApp.switchTab('journal')" class="btn-nav btn-nav-orange"><i class="fa-solid fa-chart-line"></i> Xem nhật ký thi</button>
           </div>
         </div>
-        ${this.cfg.HOTLINE ? `<div class="p-4 md:p-5 bg-amber-50 border border-amber-200 rounded-2xl text-sm text-amber-950 flex flex-wrap items-center justify-between gap-3">
-          <div><strong>CLB Toán M32</strong> mở lớp luyện thi IKMC online (10 – 15 bạn/lớp). Phụ huynh nhắn Zalo <strong>${this.cfg.HOTLINE}</strong> để được tư vấn lộ trình theo kết quả của con.</div>
-          <a href="https://zalo.me/${this.cfg.HOTLINE}" target="_blank" rel="noopener" class="px-4 py-2 bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm rounded-xl whitespace-nowrap"><i class="fa-solid fa-comment-dots mr-1"></i> Nhắn Zalo</a></div>` : ''}
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 md:p-8 space-y-4">
-          <h3 class="text-lg font-black text-navy-950 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <span>Chi tiết đối chiếu kết quả ${res.totalQuestions} câu hỏi</span><span class="text-xs text-slate-400 font-medium">Bấm "Xem đề & lời giải chi tiết" dưới mỗi câu</span></h3>
+        ${this.cfg.HOTLINE ? `<div class="zalo-note">
+          <div class="flex items-start gap-3"><span class="zalo-ic"><i class="fa-solid fa-comment-dots"></i></span><div><strong>CLB Toán M32</strong> mở lớp luyện thi IKMC online (10 – 15 bạn/lớp). Phụ huynh nhắn Zalo <strong>${this.cfg.HOTLINE}</strong> để được tư vấn lộ trình theo kết quả của con.</div></div>
+          <a href="https://zalo.me/${this.cfg.HOTLINE}" target="_blank" rel="noopener" class="btn-nav btn-nav-green"><i class="fa-solid fa-comment-dots"></i> Nhắn Zalo</a></div>` : ''}
+        <div class="panel space-y-4">
+          <h3 class="text-lg font-black text-navy-950 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-slate-200 pb-3">
+            <span class="flex items-center gap-2"><span class="sec-ic"><i class="fa-solid fa-clipboard-check"></i></span>Chi tiết đối chiếu kết quả ${res.totalQuestions} câu hỏi</span><span class="text-xs text-slate-400 font-medium">Bấm "Xem đề & lời giải chi tiết" dưới mỗi câu</span></h3>
           <div class="space-y-3">${review}</div>
         </div>
       </div>`;
@@ -932,53 +977,63 @@ class IkmcApp {
     const name = user ? user.fullName : 'Bạn';
     if (!qsM.length) {
       container.innerHTML = `
-        <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-10 text-center space-y-4">
-          <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl"><i class="fa-solid fa-shield-heart"></i></div>
-          <h2 class="text-xl font-extrabold text-navy-950">Tuyệt vời, ${name}! Sổ tay câu sai đang trống</h2>
-          <p class="text-slate-500 text-sm">Bạn chưa có câu hỏi nào bị làm sai, hoặc bạn đã ôn lại và làm đúng tất cả các câu trước đó!</p>
-          <button onclick="window.timoApp.switchTab('practice')" class="px-6 py-2.5 bg-navy-900 text-white font-bold text-sm rounded-xl shadow hover:bg-navy-800 transition-all">Luyện tập các câu hỏi khác</button>
+        <div class="max-w-2xl mx-auto page-hero text-center space-y-4 animate-pop">
+          ${DOODLES}
+          <div class="relative hero-mascot mx-auto">${KANGAROO_SVG('w-20 h-20 kangaroo-hop')}<span class="hero-badge" style="background:#10B981"><i class="fa-solid fa-shield-heart"></i></span></div>
+          <h2 class="relative text-xl font-extrabold text-navy-950">Tuyệt vời, ${name}! Sổ tay câu sai đang trống</h2>
+          <p class="relative text-slate-500 text-sm">Bạn chưa có câu hỏi nào bị làm sai, hoặc bạn đã ôn lại và làm đúng tất cả các câu trước đó!</p>
+          <button onclick="window.timoApp.switchTab('practice')" class="relative btn-nav btn-nav-orange">Luyện tập các câu hỏi khác</button>
         </div>`;
       return;
     }
     const cards = qsM.map(q => {
       const m = mistakes[q.id];
+      const st = catStyle(q.categoryId);
       return `
-        <div id="mistake-card-${q.id}" class="bg-white rounded-2xl border-2 border-rose-100 shadow-sm hover:shadow-md transition-all p-5 md:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-rose-600 text-white font-black flex items-center justify-center text-sm shadow">${q.qNum}</span>
-              <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">${q.category}</span>
-              <span class="inline-flex px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-100/50 text-rose-800 border border-rose-200">${q.source}</span>
+        <div id="mistake-card-${q.id}" class="qcard qcard-mistake" style="${catVars(q.categoryId)}">
+          <div class="qcard-head">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="qnum" style="background:#E11D48;box-shadow:0 6px 14px -6px #E11D48">${q.qNum}</span>
+              <span class="cat-pill"><i class="fa-solid ${(this.topicsData.categories.find(c => c.id === q.categoryId) || {}).icon || 'fa-tag'}"></i>${q.category}</span>
+              <span class="src-pill"><i class="fa-solid fa-bookmark"></i>${q.source}</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-xl"><i class="fa-solid fa-rotate-left mr-1"></i> Đã sai ${m.count} lần</span>
-              <button onclick="window.timoApp.openScratchpadForQuestion(${q.id})" class="px-2.5 py-1 bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold rounded-lg"><i class="fa-solid fa-pen-to-square"></i> Nháp</button>
+              <span class="chip-btn chip-rose"><i class="fa-solid fa-rotate-left"></i> Đã sai ${m.count} lần</span>
+              <button onclick="window.timoApp.openScratchpadForQuestion(${q.id})" class="chip-btn chip-teal"><i class="fa-solid fa-pen-to-square"></i> Nháp</button>
             </div>
           </div>
-          ${this.questionTextHtml(q)}
-          ${this.figuresHtml(q)}
-          <div class="p-4 bg-rose-50/60 rounded-xl border border-rose-200 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-600">
-              <span>Lần làm trước bạn chọn: <strong class="text-rose-700">${m.wrongAnswer || '(Bỏ trống)'}</strong></span>
-              <span class="text-[11px] text-slate-400">Ghi nhận: ${m.lastDate || ''}</span>
+          <div class="space-y-4">
+            ${this.questionTextHtml(q)}
+            ${this.figuresHtml(q)}
+            <div class="fix-box">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-600">
+                <span>Lần làm trước bạn chọn: <strong class="fix-old">${m.wrongAnswer || '(Bỏ trống)'}</strong></span>
+                <span class="text-[11px] text-slate-400"><i class="fa-regular fa-calendar mr-1"></i>Ghi nhận: ${m.lastDate || ''}</span>
+              </div>
+              <div class="opt-label"><i class="fa-solid fa-fire-flame-curved" style="color:#E11D48"></i> Phục thù: chọn lại đáp án đúng</div>
+              ${this.optionsHtml(q, `window.timoApp.retryMistakeAnswer(${q.id}, `)}
+              <div class="text-right"><button onclick="window.timoApp.toggleSolution(${q.id})" class="chip-btn chip-navy"><i class="fa-solid fa-book-open"></i> Xem giải</button></div>
             </div>
-            <div class="text-xs font-bold text-slate-600">Phục thù: chọn lại đáp án đúng</div>
-            ${this.optionsHtml(q, `window.timoApp.retryMistakeAnswer(${q.id}, `)}
-            <div class="text-right"><button onclick="window.timoApp.toggleSolution(${q.id})" class="px-3 py-2 bg-white text-slate-600 border border-slate-200 text-xs font-bold rounded-xl hover:bg-slate-50">Xem giải</button></div>
+            <div id="solution-box-${q.id}" class="hidden">${this.solutionHtml(q, true)}</div>
           </div>
-          <div id="solution-box-${q.id}" class="hidden p-4 bg-slate-50 border border-slate-200 rounded-xl">${this.solutionHtml(q, true)}</div>
         </div>`;
     }).join('');
     container.innerHTML = `
       <div class="space-y-6">
-        <div class="bg-gradient-to-r from-rose-900 to-red-800 rounded-2xl p-6 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/20 text-white mb-2"><i class="fa-solid fa-cloud-arrow-up"></i> Sổ tay đám mây của ${name}</span>
-            <h2 class="text-xl md:text-2xl font-black">Sổ tay câu sai (${qsM.length} câu cần phục thù)</h2>
-            <p class="text-rose-100 text-xs md:text-sm mt-1">Gồm các câu bạn làm sai hoặc bỏ trống. Khi chọn đúng đáp án ở ô "Phục thù", câu hỏi sẽ tự động được xóa khỏi sổ tay!</p>
+        <div class="page-hero hero-rose">
+          ${DOODLES}
+          <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="hero-mascot hidden sm:flex">${KANGAROO_SVG('w-16 h-16')}<span class="hero-badge" style="background:#E11D48"><i class="fa-solid fa-book-medical"></i></span></div>
+              <div>
+                <span class="eyebrow"><i class="fa-solid fa-cloud-arrow-up"></i> Sổ tay đám mây của ${name}</span>
+                <h2 class="text-xl md:text-2xl font-black text-navy-950 mt-2">Sổ tay câu sai (<span class="text-rose-600">${qsM.length}</span> câu cần phục thù)</h2>
+                <p class="text-slate-500 text-xs md:text-sm mt-1">Gồm các câu bạn làm sai hoặc bỏ trống. Khi chọn đúng đáp án ở ô "Phục thù", câu hỏi sẽ tự động được xóa khỏi sổ tay!</p>
+              </div>
+            </div>
+            <button onclick="if(confirm('Bạn có chắc chắn muốn xóa toàn bộ câu sai trong sổ tay của bạn?')) { window.timoApp.storage.clearAllMistakes(); window.timoApp.renderCurrentView(); window.timoApp.renderHeaderStats(); }"
+              class="chip-btn chip-rose"><i class="fa-solid fa-trash-can"></i> Xóa sổ tay</button>
           </div>
-          <button onclick="if(confirm('Bạn có chắc chắn muốn xóa toàn bộ câu sai trong sổ tay của bạn?')) { window.timoApp.storage.clearAllMistakes(); window.timoApp.renderCurrentView(); window.timoApp.renderHeaderStats(); }"
-            class="text-xs font-bold bg-white/10 hover:bg-white/20 text-white px-3.5 py-2 rounded-xl transition-colors whitespace-nowrap border border-white/20"><i class="fa-solid fa-trash-can mr-1"></i> Xóa sổ tay</button>
         </div>
         <div class="space-y-6">${cards}</div>
       </div>`;
@@ -1012,49 +1067,67 @@ class IkmcApp {
     const best = total ? Math.max(...history.map(pctOf)) : 0;
     const avg = total ? Math.round(history.reduce((a, h) => a + pctOf(h), 0) / total) : 0;
     const pending = Object.keys(mistakes).length;
+    const scoreCls = p => p >= 80 ? 'text-amber-600' : (p >= 60 ? 'text-teal-700' : 'text-slate-700');
+    const medalPill = (h, p) => `<span class="medal-pill ${p >= 80 ? 'm-gold' : (p >= 60 ? 'm-silver' : 'm-bronze')}"><i class="fa-solid ${h.medal ? h.medal.icon : 'fa-award'}"></i> ${h.medal ? h.medal.name.split('(')[0] : 'Hoàn thành'}</span>`;
     const rows = history.map((h, idx) => {
       const p = pctOf(h);
       return `
-      <tr class="border-b border-slate-100 hover:bg-slate-50/80 transition-colors">
-        <td class="py-3.5 px-4 font-bold text-slate-400 text-xs">#${total - idx}</td>
-        <td class="py-3.5 px-4 text-xs font-semibold text-slate-700"><div>${h.date}</div><div class="text-[11px] text-slate-400">${h.time}</div></td>
-        <td class="py-3.5 px-4 text-sm font-bold text-navy-950">${h.title}</td>
-        <td class="py-3.5 px-4 font-mono font-black text-base ${p >= 80 ? 'text-amber-600' : (p >= 60 ? 'text-blue-700' : 'text-slate-700')}">${this.fmt(h.score)}/${h.maxScore || 120}</td>
-        <td class="py-3.5 px-4 text-xs font-semibold text-slate-600">${h.correctCount}/${h.totalQuestions} câu</td>
-        <td class="py-3.5 px-4 text-xs font-mono text-slate-500">${h.timeSpent}</td>
-        <td class="py-3.5 px-4"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${p >= 80 ? 'bg-amber-100 text-amber-800' : (p >= 60 ? 'bg-slate-100 text-slate-800' : 'bg-orange-100 text-orange-800')}">
-          <i class="fa-solid ${h.medal ? h.medal.icon : 'fa-award'}"></i> ${h.medal ? h.medal.name.split('(')[0] : 'Hoàn thành'}</span></td>
+      <tr>
+        <td class="font-bold text-slate-400 text-xs">#${total - idx}</td>
+        <td class="text-xs font-semibold text-slate-700"><div>${h.date}</div><div class="text-[11px] text-slate-400">${h.time}</div></td>
+        <td class="text-sm font-bold text-navy-950">${h.title}</td>
+        <td class="font-mono font-black text-base ${scoreCls(p)}">${this.fmt(h.score)}/${h.maxScore || 120}</td>
+        <td class="text-xs font-semibold text-slate-600">${h.correctCount}/${h.totalQuestions} câu</td>
+        <td class="text-xs font-mono text-slate-500">${h.timeSpent}</td>
+        <td>${medalPill(h, p)}</td>
       </tr>`;
     }).join('');
+    const mobRows = history.map((h, idx) => {
+      const p = pctOf(h);
+      return `
+      <div class="jr-item">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0"><div class="text-[11px] font-bold text-slate-400">#${total - idx} · ${h.date} ${h.time}</div><div class="text-sm font-bold text-navy-950">${h.title}</div></div>
+          <div class="font-mono font-black text-lg whitespace-nowrap ${scoreCls(p)}">${this.fmt(h.score)}/${h.maxScore || 120}</div>
+        </div>
+        <div class="jr-bar"><div style="width:${Math.max(0, Math.min(100, p))}%"></div></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600"><span>${h.correctCount}/${h.totalQuestions} câu · <span class="font-mono">${h.timeSpent}</span></span>${medalPill(h, p)}</div>
+      </div>`;
+    }).join('');
+    const tile = (c, bg, ic, k, v, s) => `<div class="stat-tile" style="--tc:${c};--tb:${bg}"><div class="stat-ic"><i class="fa-solid ${ic}"></i></div><div class="stat-k">${k}</div><div class="stat-v font-mono">${v}</div><div class="stat-s">${s}</div></div>`;
     container.innerHTML = `
       <div class="space-y-6">
-        <div class="bg-gradient-to-r from-navy-950 via-navy-900 to-blue-900 rounded-3xl p-6 md:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-2xl font-bold"><i class="fa-solid fa-chart-line text-amber-400"></i></div>
-            <div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-blue-500/30 text-blue-200 border border-blue-400/30 mb-1">Nhật ký học tập cá nhân</span>
-              <h2 class="text-xl md:text-3xl font-black tracking-tight">Hồ sơ tiến bộ của ${name}</h2>
-              <p class="text-slate-300 text-xs md:text-sm">Theo dõi điểm số qua các lần thi thử IKMC và mức độ khắc phục lỗ hổng kiến thức.</p>
+        <div class="page-hero">
+          ${DOODLES}
+          <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="hero-mascot hidden sm:flex">${KANGAROO_SVG('w-16 h-16')}<span class="hero-badge"><i class="fa-solid fa-chart-line"></i></span></div>
+              <div>
+                <span class="eyebrow">Nhật ký học tập cá nhân</span>
+                <h2 class="text-xl md:text-3xl font-black tracking-tight text-navy-950 mt-2">Hồ sơ tiến bộ của ${name}</h2>
+                <p class="text-slate-500 text-xs md:text-sm">Theo dõi điểm số qua các lần thi thử IKMC và mức độ khắc phục lỗ hổng kiến thức.</p>
+              </div>
             </div>
+            <button onclick="window.timoApp.switchTab('exam')" class="btn-nav btn-nav-green"><i class="fa-solid fa-play"></i> Làm bài thi mới</button>
           </div>
-          <button onclick="window.timoApp.switchTab('exam')" class="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-navy-950 font-black text-xs md:text-sm rounded-xl shadow-lg transition-all active:scale-95 whitespace-nowrap"><i class="fa-solid fa-play mr-1.5"></i> Làm bài thi mới</button>
         </div>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><div class="text-slate-400 text-xs font-bold uppercase tracking-wider">Bài thi đã làm</div><div class="text-3xl font-black text-navy-950 mt-1 font-mono">${total}</div><div class="text-[11px] text-slate-500 mt-0.5">Lượt thi thử 75 phút</div></div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><div class="text-slate-400 text-xs font-bold uppercase tracking-wider">Tỉ lệ điểm cao nhất</div><div class="text-3xl font-black text-amber-500 mt-1 font-mono">${Math.round(best)}<span class="text-base text-slate-400">%</span></div><div class="text-[11px] text-slate-500 mt-0.5">So với điểm tối đa của đề</div></div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><div class="text-slate-400 text-xs font-bold uppercase tracking-wider">Tỉ lệ trung bình</div><div class="text-3xl font-black text-blue-700 mt-1 font-mono">${avg}<span class="text-base text-slate-400">%</span></div><div class="text-[11px] text-slate-500 mt-0.5">Phong độ luyện thi</div></div>
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><div class="text-slate-400 text-xs font-bold uppercase tracking-wider">Câu sai cần khắc phục</div><div class="text-3xl font-black text-rose-600 mt-1 font-mono">${pending}</div><div class="text-[11px] text-slate-500 mt-0.5">Đang chờ phục thù</div></div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+          ${tile('#0F7A6E', '#E6FAF6', 'fa-file-pen', 'Bài thi đã làm', total, 'Lượt thi thử 75 phút')}
+          ${tile('#D95F12', '#FFF1E6', 'fa-trophy', 'Tỉ lệ điểm cao nhất', `${Math.round(best)}<span class="text-base text-slate-400">%</span>`, 'So với điểm tối đa của đề')}
+          ${tile('#7C3AED', '#F3E8FF', 'fa-gauge-high', 'Tỉ lệ trung bình', `${avg}<span class="text-base text-slate-400">%</span>`, 'Phong độ luyện thi')}
+          ${tile('#E11D48', '#FFF1F2', 'fa-bullseye', 'Câu sai cần khắc phục', pending, 'Đang chờ phục thù')}
         </div>
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-black text-navy-950 text-base flex items-center gap-2"><i class="fa-solid fa-list-ol text-blue-600"></i><span>Lịch sử các lần thi thử IKMC</span></h3>
-            <span class="text-xs text-slate-400 font-medium">Lưu tự động trên Đám mây M32</span>
+        <div class="panel !p-0 overflow-hidden">
+          <div class="p-5 border-b border-dashed border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-black text-navy-950 text-base flex items-center gap-2"><span class="sec-ic"><i class="fa-solid fa-list-ol"></i></span><span>Lịch sử các lần thi thử IKMC</span></h3>
+            <span class="text-xs text-slate-400 font-medium"><i class="fa-solid fa-cloud mr-1"></i>Lưu tự động trên Đám mây M32</span>
           </div>
-          ${total === 0 ? `<div class="p-10 text-center text-slate-400 text-sm"><i class="fa-solid fa-clock-rotate-left text-3xl mb-2 block text-slate-300"></i>Bạn chưa làm bài thi thử nào. Hãy nhấn "Thi thử 75 phút" để bắt đầu nhé!</div>` : `
-          <div class="overflow-x-auto"><table class="w-full text-left text-sm">
-            <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200"><tr>
-              <th class="py-3 px-4">Lần</th><th class="py-3 px-4">Ngày thi</th><th class="py-3 px-4">Tên bài thi</th><th class="py-3 px-4">Điểm số</th><th class="py-3 px-4">Đúng</th><th class="py-3 px-4">Thời gian</th><th class="py-3 px-4">Huy chương</th></tr></thead>
-            <tbody>${rows}</tbody></table></div>`}
+          ${total === 0 ? `<div class="p-10 text-center text-slate-400 text-sm"><div class="mx-auto mb-3 w-16 opacity-60">${KANGAROO_SVG('w-16 h-16')}</div>Bạn chưa làm bài thi thử nào. Hãy nhấn "Thi thử 75 phút" để bắt đầu nhé!</div>` : `
+          <div class="hidden md:block overflow-x-auto"><table class="jr-table w-full text-left text-sm">
+            <thead><tr>
+              <th>Lần</th><th>Ngày thi</th><th>Tên bài thi</th><th>Điểm số</th><th>Đúng</th><th>Thời gian</th><th>Huy chương</th></tr></thead>
+            <tbody>${rows}</tbody></table></div>
+          <div class="md:hidden p-3 space-y-3">${mobRows}</div>`}
         </div>
       </div>`;
   }
@@ -1064,25 +1137,37 @@ class IkmcApp {
   // ==========================================
   renderFormulasView(container) {
     const tips = window.IKMC_TIPS || [];
-    const cards = tips.map((f, idx) => `
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all p-6 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-          <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-navy-900 uppercase tracking-wider">${f.category}</span>
-          <span class="text-xs text-slate-400 font-semibold">Bí kíp #${idx + 1}</span>
+    const palette = [['#0F7A6E', '#E6FAF6', '#A8EADD'], ['#D95F12', '#FFF1E6', '#FFD1A8'], ['#7C3AED', '#F3E8FF', '#DDD6FE'], ['#B45309', '#FEF9C3', '#FDE68A'], ['#DB2777', '#FCE7F3', '#FBCFE8'], ['#0284C7', '#E0F2FE', '#BAE6FD']];
+    const catIdx = {};
+    tips.forEach(f => { if (!(f.category in catIdx)) catIdx[f.category] = Object.keys(catIdx).length; });
+    const cards = tips.map((f, idx) => {
+      const p = palette[catIdx[f.category] % palette.length];
+      return `
+      <div class="tip-card" style="--cat:${p[0]};--cat-bg:${p[1]};--cat-bd:${p[2]}">
+        <div class="flex items-center justify-between pb-3 border-b border-dashed border-slate-200">
+          <span class="cat-pill">${f.category}</span>
+          <span class="tip-no">Bí kíp #${idx + 1}</span>
         </div>
-        <h3 class="text-lg font-extrabold text-navy-950 font-serif">${f.title}</h3>
-        <p class="text-sm text-slate-600 leading-relaxed font-serif">${f.summary}</p>
-        <div class="p-4 bg-gradient-to-r from-blue-900 to-navy-900 text-white rounded-2xl text-center shadow-inner"><div class="text-sm md:text-base font-bold leading-relaxed">${f.formula}</div></div>
-        <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-700 leading-relaxed font-serif"><strong class="text-navy-900 block font-sans mb-1 font-bold">Ví dụ áp dụng:</strong>${f.example}</div>
-      </div>`).join('');
+        <h3 class="text-lg font-extrabold text-navy-950 flex items-start gap-2"><i class="fa-solid fa-lightbulb mt-1" style="color:var(--cat)"></i><span>${f.title}</span></h3>
+        <p class="text-sm text-slate-600 leading-relaxed">${f.summary}</p>
+        <div class="tip-formula"><div class="text-sm md:text-base font-bold leading-relaxed">${f.formula}</div></div>
+        <div class="tip-example"><strong class="text-navy-900 block mb-1 font-bold"><i class="fa-solid fa-pencil mr-1" style="color:#F7943F"></i>Ví dụ áp dụng:</strong>${f.example}</div>
+      </div>`;
+    }).join('');
     container.innerHTML = `
       <div class="space-y-6">
-        <div class="bg-gradient-to-r from-navy-900 via-blue-900 to-indigo-900 rounded-2xl p-6 text-white shadow-xl">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400 text-navy-950 mb-2 shadow"><i class="fa-solid fa-key"></i> Cheat Sheet IKMC ${this.cfg.LEVEL_NAME}</span>
-          <h2 class="text-xl md:text-2xl font-black">Cẩm nang luật thi & bí kíp làm bài IKMC ${this.cfg.GRADES}</h2>
-          <p class="text-slate-200 text-xs md:text-sm mt-1">Luật tính điểm, chiến thuật làm bài và mẹo giải nhanh các dạng bài hay gặp trong đề Kangaroo.</p>
+        <div class="page-hero hero-violet">
+          ${DOODLES}
+          <div class="relative flex items-center gap-4">
+            <div class="hero-mascot hidden sm:flex">${KANGAROO_SVG('w-16 h-16')}<span class="hero-badge" style="background:#7C3AED"><i class="fa-solid fa-key"></i></span></div>
+            <div>
+              <span class="eyebrow"><i class="fa-solid fa-key"></i> Cheat Sheet IKMC ${this.cfg.LEVEL_NAME}</span>
+              <h2 class="text-xl md:text-2xl font-black text-navy-950 mt-2">Cẩm nang luật thi & bí kíp làm bài IKMC ${this.cfg.GRADES}</h2>
+              <p class="text-slate-500 text-xs md:text-sm mt-1">Luật tính điểm, chiến thuật làm bài và mẹo giải nhanh các dạng bài hay gặp trong đề Kangaroo.</p>
+            </div>
+          </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">${cards}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">${cards}</div>
       </div>`;
   }
 
