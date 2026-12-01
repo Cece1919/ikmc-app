@@ -12,7 +12,7 @@ class IkmcApp {
     this.data = this.mockExams[0];
     this.topicsData = (typeof IKMC_TOPICAL_PRACTICE !== 'undefined') ? IKMC_TOPICAL_PRACTICE : null;
     this.storage = window.m32Storage;
-    this.currentMode = 'practice'; // 'practice' | 'exam' | 'mistakes' | 'journal' | 'formulas'
+    this.currentMode = 'exam'; // 'practice' | 'exam' | 'mistakes' | 'journal' | 'formulas'
     this.currentLang = 'vi';       // 'bilingual' | 'vi' | 'en'
     this.currentCategory = 'all';
     this.currentSource = 'all';    // lọc theo đề trong phần luyện chuyên đề
